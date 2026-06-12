@@ -1,0 +1,524 @@
+import React, { useState } from 'react';
+import { Database, Truck, Plus, FileText, CreditCard, ClipboardList, Search } from 'lucide-react';
+import { useSupplierController } from './useSupplierController';
+
+export default function SupplierView({ setSchemaModalTable }) {
+  const {
+    suppliers,
+    newSupplier,
+    setNewSupplier,
+    handleAddSupplier,
+
+    // Invoices
+    supplierInvoices,
+    invoiceSupplierId,
+    setInvoiceSupplierId,
+    invoiceNumber,
+    setInvoiceNumber,
+    invoiceAmount,
+    setInvoiceAmount,
+    invoiceRemarks,
+    setInvoiceRemarks,
+    handleAddInvoice,
+
+    // Payments
+    supplierPayments,
+    paymentSupplierId,
+    setPaymentSupplierId,
+    paymentRefNumber,
+    setPaymentRefNumber,
+    paymentAmount,
+    setPaymentAmount,
+    paymentMethod,
+    setPaymentMethod,
+    paymentRemarks,
+    setPaymentRemarks,
+    handleRecordPayment,
+
+    // Ledger
+    supplierLedger
+  } = useSupplierController();
+
+  const [activeTab, setActiveTab] = useState('master');
+  const [ledgerFilterSupplierId, setLedgerFilterSupplierId] = useState('');
+
+  // Helper to get supplier name by ID
+  const getSupplierName = (id) => {
+    return suppliers.find(s => s.id === id)?.name || 'Unknown Supplier';
+  };
+
+  // Filtered ledger based on supplier selection
+  const filteredLedger = ledgerFilterSupplierId
+    ? supplierLedger.filter(entry => entry.supplierId === parseInt(ledgerFilterSupplierId))
+    : supplierLedger;
+
+  return (
+    <div className="space-y-6">
+      <div className="text-left flex items-center justify-between">
+        <div>
+          <h3 className="text-base font-extrabold text-slate-800 uppercase flex items-center gap-2">
+            Supplier & Procurement Management
+            <button 
+              onClick={() => setSchemaModalTable('supplier_master')}
+              className="p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-600 transition cursor-pointer"
+              title="View Table Columns Schema"
+            >
+              <Database size={14} />
+            </button>
+          </h3>
+          <p className="text-xs text-slate-400 font-medium">Manage medicine suppliers, register supplier invoices, record payments, and view transaction ledgers.</p>
+        </div>
+      </div>
+
+      {/* Tabs list */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-1.5 text-left">
+        <button
+          onClick={() => setActiveTab('master')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'master'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+          }`}
+        >
+          <Truck size={14} /> Distributors Master
+        </button>
+        <button
+          onClick={() => setActiveTab('invoices')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'invoices'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+          }`}
+        >
+          <FileText size={14} /> Log Supplier Invoices
+        </button>
+        <button
+          onClick={() => setActiveTab('payments')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'payments'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+          }`}
+        >
+          <CreditCard size={14} /> Supplier Payments History
+        </button>
+        <button
+          onClick={() => setActiveTab('ledger')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'ledger'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+          }`}
+        >
+          <ClipboardList size={14} /> Supplier Ledger Statement
+        </button>
+      </div>
+
+      {/* 1. DISTRIBUTORS MASTER VIEW */}
+      {activeTab === 'master' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up">
+          {/* Supplier List */}
+          <div className="unique-card p-6 lg:col-span-2 text-left space-y-4">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <Truck size={15} className="text-blue-600" />
+              Our Suppliers & Money Ledger
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
+                    <th className="py-2.5">Supplier Company Name</th>
+                    <th className="py-2.5">Contact Person Name</th>
+                    <th className="py-2.5">Money We Owe Them</th>
+                    <th className="py-2.5 text-center">Bills Status</th>
+                    <th className="py-2.5 text-center">Returned Boxes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {suppliers.map(s => (
+                    <tr key={s.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                      <td className="py-3 font-bold text-slate-700">
+                        <div>{s.name}</div>
+                        <div className="text-[10px] text-slate-400 font-mono">{s.email}</div>
+                      </td>
+                      <td className="py-3 text-slate-500 font-semibold">{s.contact}</td>
+                      <td className="py-3 font-black text-slate-700">₹ {s.balanceDue.toFixed(2)}</td>
+                      <td className="py-3 text-center">
+                        {s.paymentStatus === 'Paid' ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold text-blue-700 bg-blue-50 border border-blue-200/50">Paid (Settled)</span>
+                        ) : s.paymentStatus === 'Credit' ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200/50 animate-pulse">Owe Money (Credit)</span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold text-red-700 bg-red-50 border border-red-200/50">Pending Pay</span>
+                        )}
+                      </td>
+                      <td className="py-3 text-center font-bold text-slate-700">{s.returnsCount} returned boxes</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Add Supplier Form */}
+          <div className="unique-form-panel p-6 text-left space-y-4">
+            <h4 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <Plus size={15} className="text-blue-600" />
+              Add New Supplier Profile
+            </h4>
+            <form onSubmit={handleAddSupplier} className="space-y-4">
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Supplier Company Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Novartis Distribution"
+                  value={newSupplier.name}
+                  onChange={(e) => setNewSupplier({ ...newSupplier, name: e.target.value })}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Contact Person Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Alice Cooper"
+                  value={newSupplier.contact}
+                  onChange={(e) => setNewSupplier({ ...newSupplier, contact: e.target.value })}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    placeholder="+91..."
+                    value={newSupplier.phone}
+                    onChange={(e) => setNewSupplier({ ...newSupplier, phone: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="billing@company.com"
+                    value={newSupplier.email}
+                    onChange={(e) => setNewSupplier({ ...newSupplier, email: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md cursor-pointer text-center"
+              >
+                Save Supplier Profile to Catalog
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 2. LOG SUPPLIER INVOICES VIEW */}
+      {activeTab === 'invoices' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up">
+          {/* Supplier Invoices List */}
+          <div className="unique-card p-6 lg:col-span-2 text-left space-y-4">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <FileText size={15} className="text-blue-600" />
+              Supplier Invoices Ledger (`supplier_invoice`)
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
+                    <th className="py-2.5">Date & Time</th>
+                    <th className="py-2.5">Supplier Company</th>
+                    <th className="py-2.5">Invoice Number</th>
+                    <th className="py-2.5">Remarks / details</th>
+                    <th className="py-2.5 text-right font-black">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplierInvoices.map(inv => (
+                    <tr key={inv.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                      <td className="py-3 text-slate-400 font-mono text-[10px]">{inv.date}</td>
+                      <td className="py-3 font-bold text-slate-700">{getSupplierName(inv.supplierId)}</td>
+                      <td className="py-3 font-bold text-slate-600 font-mono">{inv.invoiceNumber}</td>
+                      <td className="py-3 text-slate-500 font-semibold">{inv.remarks}</td>
+                      <td className="py-3 text-right font-black text-slate-800">₹ {inv.amount.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  {supplierInvoices.length === 0 && (
+                    <tr>
+                      <td colSpan="5" className="py-8 text-center text-slate-400 italic">No supplier invoices logged yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Log Invoice Form */}
+          <div className="unique-form-panel p-6 text-left space-y-4">
+            <h4 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <Plus size={15} className="text-blue-600" />
+              Register Supplier Invoice
+            </h4>
+            <form onSubmit={handleAddInvoice} className="space-y-4">
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Select Supplier Company</label>
+                <select
+                  value={invoiceSupplierId}
+                  onChange={(e) => setInvoiceSupplierId(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white cursor-pointer"
+                  required
+                >
+                  <option value="">-- Choose Supplier --</option>
+                  {suppliers.map(s => (
+                    <option key={s.id} value={s.id}>{s.name} (Balance: ₹ {s.balanceDue})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Supplier Invoice Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. BILL-9922"
+                  value={invoiceNumber}
+                  onChange={(e) => setInvoiceNumber(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Bill Amount (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 5000"
+                  value={invoiceAmount}
+                  onChange={(e) => setInvoiceAmount(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Invoice Details / Remarks</label>
+                <textarea
+                  placeholder="Items or terms list..."
+                  value={invoiceRemarks}
+                  onChange={(e) => setInvoiceRemarks(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none h-16 resize-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md cursor-pointer text-center"
+              >
+                Log Invoice & Add to Balance
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 3. SUPPLIER PAYMENTS HISTORY VIEW */}
+      {activeTab === 'payments' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up">
+          {/* Supplier Payments List */}
+          <div className="unique-card p-6 lg:col-span-2 text-left space-y-4">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <CreditCard size={15} className="text-blue-600" />
+              Supplier Payments History (`supplier_payment`)
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
+                    <th className="py-2.5">Date & Time</th>
+                    <th className="py-2.5">Supplier Company</th>
+                    <th className="py-2.5">Reference Number</th>
+                    <th className="py-2.5">Payment Method</th>
+                    <th className="py-2.5">Notes</th>
+                    <th className="py-2.5 text-right font-black">Paid Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplierPayments.map(pay => (
+                    <tr key={pay.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                      <td className="py-3 text-slate-400 font-mono text-[10px]">{pay.date}</td>
+                      <td className="py-3 font-bold text-slate-700">{getSupplierName(pay.supplierId)}</td>
+                      <td className="py-3 font-bold text-slate-600 font-mono">{pay.referenceNumber}</td>
+                      <td className="py-3 text-center text-slate-500 font-bold">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-[9px] border border-slate-200 text-slate-600">{pay.method}</span>
+                      </td>
+                      <td className="py-3 text-slate-500 font-semibold">{pay.remarks}</td>
+                      <td className="py-3 text-right font-black text-green-600">₹ {pay.amount.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  {supplierPayments.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="py-8 text-center text-slate-400 italic">No supplier payments transacted yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Record Payment Form */}
+          <div className="unique-form-panel p-6 text-left space-y-4">
+            <h4 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <Plus size={15} className="text-blue-600" />
+              Record Supplier Payment
+            </h4>
+            <form onSubmit={handleRecordPayment} className="space-y-4">
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Select Supplier Company</label>
+                <select
+                  value={paymentSupplierId}
+                  onChange={(e) => setPaymentSupplierId(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white cursor-pointer"
+                  required
+                >
+                  <option value="">-- Choose Supplier --</option>
+                  {suppliers.map(s => (
+                    <option key={s.id} value={s.id}>{s.name} (Due: ₹ {s.balanceDue})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Transaction Ref. Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. TXN-829420"
+                  value={paymentRefNumber}
+                  onChange={(e) => setPaymentRefNumber(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Payment Method</label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none cursor-pointer"
+                  >
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="UPI / QR">UPI / QR</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Paid Amount (₹)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="e.g. 2500"
+                    value={paymentAmount}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Internal Remarks</label>
+                <textarea
+                  placeholder="Bank details or description..."
+                  value={paymentRemarks}
+                  onChange={(e) => setPaymentRemarks(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none h-16 resize-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md cursor-pointer text-center"
+              >
+                Record Payment & Deduct Balance
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 4. SUPPLIER LEDGER STATEMENT VIEW */}
+      {activeTab === 'ledger' && (
+        <div className="unique-card p-6 text-left space-y-4 animate-fade-in-up">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <ClipboardList size={15} className="text-blue-600" />
+              Distributor Transaction Ledger (`supplier_ledger`)
+            </h4>
+            
+            {/* Filter Ledger by Supplier */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-slate-400 uppercase">Filter Supplier:</span>
+              <select
+                value={ledgerFilterSupplierId}
+                onChange={(e) => setLedgerFilterSupplierId(e.target.value)}
+                className="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none cursor-pointer w-48 font-bold text-slate-700"
+              >
+                <option value="">-- All Distributors --</option>
+                {suppliers.map(s => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50 text-slate-400 uppercase font-bold text-[9px] border-b border-slate-200/50">
+                  <th className="py-2.5 px-3">Date & Time</th>
+                  <th className="py-2.5 px-3">Supplier Name</th>
+                  <th className="py-2.5 px-3 text-center">Type</th>
+                  <th className="py-2.5 px-3">Transaction details</th>
+                  <th className="py-2.5 px-3 text-right">Debit (Owed)</th>
+                  <th className="py-2.5 px-3 text-right">Credit (Paid)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredLedger.map((entry) => (
+                  <tr key={entry.id} className="border-b border-slate-100 hover:bg-slate-50/50 font-mono text-[10.5px]">
+                    <td className="py-2.5 px-3 text-slate-400 font-semibold">{entry.date}</td>
+                    <td className="py-2.5 px-3 font-bold text-slate-700 font-sans">{getSupplierName(entry.supplierId)}</td>
+                    <td className="py-2.5 px-3 text-center">
+                      <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border ${
+                        entry.type === 'Invoice'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200/50'
+                          : 'bg-blue-50 text-blue-700 border-blue-200/50'
+                      }`}>
+                        {entry.type}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-500 font-sans font-semibold">{entry.remarks}</td>
+                    <td className="py-2.5 px-3 text-right font-black text-red-500">
+                      {entry.type === 'Invoice' ? `₹ ${entry.amount.toFixed(2)}` : '-'}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-black text-green-600">
+                      {entry.type === 'Payment' ? `₹ ${entry.amount.toFixed(2)}` : '-'}
+                    </td>
+                  </tr>
+                ))}
+                {filteredLedger.length === 0 && (
+                  <tr>
+                    <td colSpan="6" className="py-8 text-center text-slate-400 italic">No ledger transactions found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
