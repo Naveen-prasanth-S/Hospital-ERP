@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Package, Layers, ShieldAlert, BarChart3, Settings, LogOut, 
   Search, Bell, User as UserIcon, ArrowRight, Database, Info, X,
-  Truck, ArrowLeftRight, RefreshCw, FileText, UserCheck, ShoppingCart, Thermometer,
-  CreditCard
+  Truck, ArrowLeftRight, RefreshCw, FileText, UserCheck, ShoppingCart, Thermometer
 } from 'lucide-react';
 import { useDB } from './db/DBContext';
 
@@ -12,36 +11,20 @@ import { useDB } from './db/DBContext';
 import DashboardView from './modules/dashboard/DashboardView';
 import MedicineView from './modules/medicines/MedicineView';
 import SupplierView from './modules/suppliers/SupplierView';
-import ManufacturerView from './modules/medicines/ManufacturerView';
-import CategoryView from './modules/medicines/CategoryView';
+import PurchaseView from './modules/purchase/PurchaseView';
+import BatchView from './modules/batches/BatchView';
 import RackView from './modules/racks/RackView';
 import WarehouseView from './modules/warehouse/WarehouseView';
-
-import PurchaseRequestView from './modules/purchase/PurchaseRequestView';
-import PurchaseOrderView from './modules/purchase/PurchaseOrderView';
-import GoodsReceiptView from './modules/purchase/GoodsReceiptView';
-import SupplierInvoiceView from './modules/suppliers/SupplierInvoiceView';
-import SupplierPaymentView from './modules/suppliers/SupplierPaymentView';
-import SupplierReturnView from './modules/purchase/SupplierReturnView';
-
-import BatchView from './modules/batches/BatchView';
 import InventoryView from './modules/inventory/InventoryView';
-import StockTransferView from './modules/inventory/StockTransferView';
-import StockAdjustmentView from './modules/inventory/StockAdjustmentView';
-import ExpiryView from './modules/expiry/ExpiryView';
-import ColdStorageView from './modules/coldstorage/ColdStorageView';
-
 import PrescriptionView from './modules/prescriptions/PrescriptionView';
 import DispenseView from './modules/dispensing/DispenseView';
-import PatientHistoryView from './modules/prescriptions/PatientHistoryView';
-
 import BillingPOSView from './modules/billing/BillingPOSView';
-import PaymentsView from './modules/billing/PaymentsView';
-import CreditSalesView from './modules/billing/CreditSalesView';
 import ReturnsView from './modules/returns/ReturnsView';
-
+import ExpiryView from './modules/expiry/ExpiryView';
+import ColdStorageView from './modules/coldstorage/ColdStorageView';
 import NotificationsView from './modules/notifications/NotificationsView';
 import ReportsView from './modules/reports/ReportsView';
+import CustomerView from './modules/customers/CustomerView';
 import AdministrationView from './modules/administration/AdministrationView';
 
 export default function PharmacyERP() {
@@ -67,51 +50,32 @@ export default function PharmacyERP() {
 
   // Sidebar Modules with simple, simplified names
   const sidebarModules = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'Dashboard', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'DASHBOARD', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
     
-    // Master Management
-    { id: 'medicine-master', label: 'Medicine Master', icon: Package, category: 'Master Management', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist'] },
-    { id: 'supplier-management', label: 'Supplier Management', icon: Truck, category: 'Master Management', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-    { id: 'manufacturer-management', label: 'Manufacturer Management', icon: Database, category: 'Master Management', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-    { id: 'category-management', label: 'Category Management', icon: Layers, category: 'Master Management', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist'] },
-    { id: 'rack-management', label: 'Rack Management', icon: Layers, category: 'Master Management', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'warehouse-management', label: 'Warehouse Management', icon: ArrowLeftRight, category: 'Master Management', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-
-    // Procurement
-    { id: 'purchase-request', label: 'Purchase Request', icon: FileText, category: 'Procurement', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-    { id: 'purchase-order', label: 'Purchase Order', icon: FileText, category: 'Procurement', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-    { id: 'goods-receipt', label: 'Goods Receipt (GRN)', icon: RefreshCw, category: 'Procurement', roles: ['Admin', 'Pharmacy Manager', 'Inventory Staff', 'Purchase Manager'] },
-    { id: 'supplier-invoice', label: 'Supplier Invoice', icon: FileText, category: 'Procurement', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-    { id: 'supplier-payment', label: 'Supplier Payment', icon: CreditCard, category: 'Procurement', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-    { id: 'supplier-return', label: 'Supplier Return', icon: RefreshCw, category: 'Procurement', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
-
-    // Inventory
-    { id: 'batch-management', label: 'Batch Management', icon: Layers, category: 'Inventory', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'stock-management', label: 'Stock Management', icon: RefreshCw, category: 'Inventory', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'stock-transfer', label: 'Stock Transfer', icon: ArrowLeftRight, category: 'Inventory', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'stock-adjustment', label: 'Stock Adjustment', icon: RefreshCw, category: 'Inventory', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'expiry-management', label: 'Expiry Management', icon: ShieldAlert, category: 'Inventory', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'cold-storage', label: 'Cold Storage', icon: Thermometer, category: 'Inventory', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-
-    // Prescription & Dispensing
-    { id: 'prescription', label: 'Prescription', icon: FileText, category: 'Prescription & Dispensing', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-    { id: 'dispensing', label: 'Dispensing', icon: UserCheck, category: 'Prescription & Dispensing', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-    { id: 'patient-medicine-history', label: 'Patient Medicine History', icon: UserIcon, category: 'Prescription & Dispensing', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-
-    // Billing & Payments
-    { id: 'billing', label: 'Billing', icon: ShoppingCart, category: 'Billing & Payments', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-    { id: 'payments', label: 'Payments', icon: CreditCard, category: 'Billing & Payments', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-    { id: 'credit-sales', label: 'Credit Sales', icon: FileText, category: 'Billing & Payments', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-    { id: 'refunds', label: 'Refunds', icon: RefreshCw, category: 'Billing & Payments', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
-
-    // Notifications
-    { id: 'notifications', label: 'Notifications', icon: Bell, category: 'Notifications', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
-
-    // Reports
-    { id: 'reports', label: 'Reports', icon: BarChart3, category: 'Reports', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
-
-    // Administration
-    { id: 'administration', label: 'Administration', icon: Settings, category: 'Administration', roles: ['Admin', 'Pharmacy Manager'] }
+    { id: 'medicine-master', label: 'Medicine Master', icon: Package, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist'] },
+    { id: 'supplier-management', label: 'Supplier Management', icon: Truck, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
+    { id: 'rack-management', label: 'Rack Management', icon: Layers, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    { id: 'warehouse-management', label: 'Warehouse Management', icon: ArrowLeftRight, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    
+    { id: 'purchase-management', label: 'Procurement & Orders', icon: Truck, category: 'PROCUREMENT', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
+    
+    { id: 'medicine-batch', label: 'Batch Management', icon: Layers, category: 'INVENTORY', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    { id: 'inventory', label: 'Stock Management', icon: RefreshCw, category: 'INVENTORY', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    { id: 'expiry', label: 'Expiry Management', icon: ShieldAlert, category: 'INVENTORY', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    { id: 'cold-storage', label: 'Cold Storage', icon: Thermometer, category: 'INVENTORY', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    
+    { id: 'prescription', label: 'Prescription', icon: FileText, category: 'PRESCRIPTION & DISPENSING', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
+    { id: 'dispensing', label: 'Dispensing', icon: UserCheck, category: 'PRESCRIPTION & DISPENSING', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
+    
+    { id: 'billing', label: 'Billing & POS Desk', icon: ShoppingCart, category: 'BILLING & PAYMENTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
+    { id: 'returns', label: 'Refunds & Returns', icon: RefreshCw, category: 'BILLING & PAYMENTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
+    { id: 'customer-management', label: 'Customer Management', icon: UserIcon, category: 'BILLING & PAYMENTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
+    
+    { id: 'notifications', label: 'Notifications', icon: Bell, category: 'NOTIFICATIONS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
+    
+    { id: 'reports', label: 'Reports', icon: BarChart3, category: 'REPORTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
+    
+    { id: 'administration', label: 'Administration', icon: Settings, category: 'ADMINISTRATION', roles: ['Admin', 'Pharmacy Manager'] }
   ];
 
   // Dynamically compute allowed tabs based on active role
@@ -127,17 +91,7 @@ export default function PharmacyERP() {
     }
   }, [role, activeTab, allowedTabs]);
 
-  const categories = [
-    'Dashboard', 
-    'Master Management', 
-    'Procurement', 
-    'Inventory', 
-    'Prescription & Dispensing', 
-    'Billing & Payments', 
-    'Notifications', 
-    'Reports', 
-    'Administration'
-  ];
+  const categories = ['DASHBOARD', 'MASTER MANAGEMENT', 'PROCUREMENT', 'INVENTORY', 'PRESCRIPTION & DISPENSING', 'BILLING & PAYMENTS', 'NOTIFICATIONS', 'REPORTS', 'ADMINISTRATION'];
 
   const handleLogout = () => {
     localStorage.removeItem('pharmacy_role');
@@ -158,38 +112,16 @@ export default function PharmacyERP() {
         return <MedicineView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'supplier-management':
         return <SupplierView setSchemaModalTable={setSchemaModalTable} />;
-      case 'manufacturer-management':
-        return <ManufacturerView setSchemaModalTable={setSchemaModalTable} />;
-      case 'category-management':
-        return <CategoryView setSchemaModalTable={setSchemaModalTable} />;
+      case 'purchase-management':
+        return <PurchaseView role={role} setSchemaModalTable={setSchemaModalTable} />;
+      case 'medicine-batch':
+        return <BatchView setSchemaModalTable={setSchemaModalTable} />;
       case 'rack-management':
         return <RackView setSchemaModalTable={setSchemaModalTable} />;
       case 'warehouse-management':
         return <WarehouseView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'purchase-request':
-        return <PurchaseRequestView setSchemaModalTable={setSchemaModalTable} />;
-      case 'purchase-order':
-        return <PurchaseOrderView setSchemaModalTable={setSchemaModalTable} />;
-      case 'goods-receipt':
-        return <GoodsReceiptView setSchemaModalTable={setSchemaModalTable} />;
-      case 'supplier-invoice':
-        return <SupplierInvoiceView setSchemaModalTable={setSchemaModalTable} />;
-      case 'supplier-payment':
-        return <SupplierPaymentView setSchemaModalTable={setSchemaModalTable} />;
-      case 'supplier-return':
-        return <SupplierReturnView setSchemaModalTable={setSchemaModalTable} />;
-      case 'batch-management':
-        return <BatchView setSchemaModalTable={setSchemaModalTable} />;
-      case 'stock-management':
+      case 'inventory':
         return <InventoryView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'stock-transfer':
-        return <StockTransferView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'stock-adjustment':
-        return <StockAdjustmentView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'expiry-management':
-        return <ExpiryView setSchemaModalTable={setSchemaModalTable} />;
-      case 'cold-storage':
-        return <ColdStorageView setSchemaModalTable={setSchemaModalTable} />;
       case 'prescription':
         return (
           <PrescriptionView
@@ -214,16 +146,16 @@ export default function PharmacyERP() {
             setSchemaModalTable={setSchemaModalTable}
           />
         );
-      case 'patient-medicine-history':
-        return <PatientHistoryView setSchemaModalTable={setSchemaModalTable} />;
       case 'billing':
         return <BillingPOSView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'payments':
-        return <PaymentsView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'credit-sales':
-        return <CreditSalesView role={role} setSchemaModalTable={setSchemaModalTable} />;
-      case 'refunds':
+      case 'returns':
         return <ReturnsView role={role} setSchemaModalTable={setSchemaModalTable} />;
+      case 'customer-management':
+        return <CustomerView setSchemaModalTable={setSchemaModalTable} />;
+      case 'expiry':
+        return <ExpiryView setSchemaModalTable={setSchemaModalTable} />;
+      case 'cold-storage':
+        return <ColdStorageView setSchemaModalTable={setSchemaModalTable} />;
       case 'notifications':
         return <NotificationsView setSchemaModalTable={setSchemaModalTable} />;
       case 'reports':

@@ -136,23 +136,6 @@ export function DBProvider({ children }) {
     { id: 'LDG-003', date: '2026-06-11 03:30 PM', supplierId: 3, type: 'Invoice', amount: 12400.00, remarks: 'Supplier invoice UN-8822 generated' }
   ];
 
-  const initialManufacturers = [
-    { id: 1, name: 'GlaxoSmithKline', contact: 'GSK India Ltd', email: 'gsk@gsk.com', status: 'Active' },
-    { id: 2, name: 'Sanofi', contact: 'Sanofi Aventis', email: 'sanofi@sanofi.com', status: 'Active' },
-    { id: 3, name: 'Alkem Labs', contact: 'Alkem Laboratories', email: 'alkem@alkem.com', status: 'Active' },
-    { id: 4, name: 'Pfizer', contact: 'Pfizer India', email: 'pfizer@pfizer.com', status: 'Active' },
-    { id: 5, name: 'Serum Institute', contact: 'SII Pune', email: 'serum@serum.com', status: 'Active' }
-  ];
-
-  const initialCategories = [
-    { id: 1, name: 'Analgesic', desc: 'Pain relief and anti-inflammatory', status: 'Active' },
-    { id: 2, name: 'Anti-diabetic', desc: 'Insulins and blood glucose regulators', status: 'Active' },
-    { id: 3, name: 'Antibiotic', desc: 'Fights bacterial infections', status: 'Active' },
-    { id: 4, name: 'Cardiovascular', desc: 'Heart and blood pressure control', status: 'Active' },
-    { id: 5, name: 'Vaccine', desc: 'Immunization and biologicals', status: 'Active' },
-    { id: 6, name: 'Antacid', desc: 'Stomach and acidity regulators', status: 'Active' }
-  ];
-
   // States
   const [medicines, setMedicines] = useState(() => JSON.parse(localStorage.getItem('db_medicines')) || initialMedicines);
   const [batches, setBatches] = useState(() => JSON.parse(localStorage.getItem('db_batches')) || initialBatches);
@@ -172,9 +155,6 @@ export function DBProvider({ children }) {
   const [supplierInvoices, setSupplierInvoices] = useState(() => JSON.parse(localStorage.getItem('db_sup_invoices')) || initialSupplierInvoices);
   const [supplierPayments, setSupplierPayments] = useState(() => JSON.parse(localStorage.getItem('db_sup_payments')) || initialSupplierPayments);
   const [supplierLedger, setSupplierLedger] = useState(() => JSON.parse(localStorage.getItem('db_sup_ledger')) || initialSupplierLedger);
-
-  const [manufacturers, setManufacturers] = useState(() => JSON.parse(localStorage.getItem('db_manufacturers')) || initialManufacturers);
-  const [medicineCategories, setMedicineCategories] = useState(() => JSON.parse(localStorage.getItem('db_med_categories')) || initialCategories);
 
   const [currentTemp, setCurrentTemp] = useState(4.2);
   const [tempLogs, setTempLogs] = useState([
@@ -204,9 +184,6 @@ export function DBProvider({ children }) {
   useEffect(() => { localStorage.setItem('db_sup_payments', JSON.stringify(supplierPayments)); }, [supplierPayments]);
   useEffect(() => { localStorage.setItem('db_sup_ledger', JSON.stringify(supplierLedger)); }, [supplierLedger]);
 
-  useEffect(() => { localStorage.setItem('db_manufacturers', JSON.stringify(manufacturers)); }, [manufacturers]);
-  useEffect(() => { localStorage.setItem('db_med_categories', JSON.stringify(medicineCategories)); }, [medicineCategories]);
-
   return (
     <DBContext.Provider value={{
       medicines, setMedicines,
@@ -226,9 +203,7 @@ export function DBProvider({ children }) {
       auditLogs, setAuditLogs,
       supplierInvoices, setSupplierInvoices,
       supplierPayments, setSupplierPayments,
-      supplierLedger, setSupplierLedger,
-      manufacturers, setManufacturers,
-      medicineCategories, setMedicineCategories
+      supplierLedger, setSupplierLedger
     }}>
       {children}
     </DBContext.Provider>

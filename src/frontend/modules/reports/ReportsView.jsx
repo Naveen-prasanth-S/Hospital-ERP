@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Printer, BarChart3, Database, Check, X, Plus, ShieldAlert, TrendingUp, TrendingDown, Clock, Search } from 'lucide-react';
+import { Printer, BarChart3, Database, Plus, TrendingUp, TrendingDown, Clock, Search } from 'lucide-react';
 import { useDB } from '../../db/DBContext';
 
 export default function ReportsView() {
@@ -402,6 +402,7 @@ export default function ReportsView() {
           >
             Operations Audit Log
           </button>
+
         </div>
 
         {/* 1. SALES REPORT VIEW */}
@@ -763,7 +764,6 @@ export default function ReportsView() {
             </div>
           </div>
         )}
-
 
       </div>
     </div>
