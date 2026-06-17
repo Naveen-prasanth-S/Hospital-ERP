@@ -1,19 +1,45 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDB } from '../../db/DBContext';
 
 export function useWarehouseController(role) {
   const {
     medicines,
-    setMedicines,
     warehouseStock,
     setWarehouseStock,
     inventoryLogs,
-    setInventoryLogs
+    setInventoryLogs,
+    outletStocks,
+    setOutletStocks,
+    selectedOutlet,
+    selectedWarehouse,
+    erpTopology,
+    setErpTopology,
+    warehouses
   } = useDB();
 
-  const [transferMedId, setTransferMedId] = useState(medicines[0]?.id || 1);
+  const [transferMedId, setTransferMedId] = useState('');
   const [transferQty, setTransferQty] = useState('');
   const [transferDirection, setTransferDirection] = useState('RackToWH');
+  
+  // Custom states for Source Warehouse and Target Outlet in transfers
+  const [sourceWarehouse, setSourceWarehouse] = useState(selectedWarehouse);
+  const [targetOutlet, setTargetOutlet] = useState(selectedOutlet);
+
+  // Set default medicine when medicines load
+  useEffect(() => {
+    if (medicines.length > 0 && !transferMedId) {
+      setTransferMedId(medicines[0].id);
+    }
+  }, [medicines, transferMedId]);
+
+  // Keep dropdown values in sync with active configurations
+  useEffect(() => {
+    setSourceWarehouse(selectedWarehouse);
+  }, [selectedWarehouse]);
+
+  useEffect(() => {
+    setTargetOutlet(selectedOutlet);
+  }, [selectedOutlet]);
 
   const handleWarehouseTransfer = (e) => {
     e.preventDefault();
@@ -29,30 +55,52 @@ export function useWarehouseController(role) {
       return;
     }
 
+    // Determine warehouse and outlet based on topology settings
+    const activeWH = erpTopology === 'MultiplePharmacies_MultipleWarehouses' ? sourceWarehouse : 'Central Warehouse A';
+    const activeOutlet = targetOutlet; // allow targeting any outlet in both modes
+
     if (transferDirection === 'RackToWH') {
-      if (med.stock < qty) {
-        alert(`Insufficient stock on Racks (Current Shelf Stock: ${med.stock} units).`);
+      // Shop Shelf -> Warehouse
+      // Find current stock at selected active outlet
+      const currentOutletStockRecord = outletStocks.find(
+        o => o.outlet === selectedOutlet && o.medicineId === med.id
+      );
+      const availableOutletStock = currentOutletStockRecord ? currentOutletStockRecord.stock : 0;
+
+      if (availableOutletStock < qty) {
+        alert(`Insufficient stock on Racks of ${selectedOutlet} (Current Stock: ${availableOutletStock} units).`);
         return;
       }
 
-      setMedicines(medicines.map(m => 
-        m.id === med.id ? { ...m, stock: m.stock - qty } : m
+      // Deduct from outletStocks
+      setOutletStocks(prev => prev.map(o => 
+        (o.outlet === selectedOutlet && o.medicineId === med.id)
+          ? { ...o, stock: o.stock - qty }
+          : o
       ));
 
-      const whItem = warehouseStock.find(w => w.medicineId === med.id);
-      if (whItem) {
-        setWarehouseStock(warehouseStock.map(w => 
-          w.medicineId === med.id ? { ...w, qty: w.qty + qty } : w
-        ));
-      } else {
-        setWarehouseStock([...warehouseStock, { 
-          medicineId: med.id, 
-          name: med.name, 
-          qty: qty, 
-          location: 'W-Overflow-Sect' 
-        }]);
-      }
+      // Add to warehouseStock
+      setWarehouseStock(prev => {
+        const whItemIdx = prev.findIndex(w => w.warehouseName === activeWH && w.medicineId === med.id);
+        if (whItemIdx !== -1) {
+          return prev.map((w, idx) => 
+            idx === whItemIdx ? { ...w, qty: w.qty + qty } : w
+          );
+        } else {
+          return [
+            ...prev,
+            {
+              warehouseName: activeWH,
+              medicineId: med.id,
+              name: med.name,
+              qty: qty,
+              location: 'W-Overflow-Sect'
+            }
+          ];
+        }
+      });
 
+      // Add logs
       setInventoryLogs([
         {
           id: `TRX-${Date.now().toString().slice(-3)}`,
@@ -61,28 +109,38 @@ export function useWarehouseController(role) {
           type: 'Stock Out',
           qty: qty,
           user: role || 'Admin',
-          remarks: 'Pallet moved to warehouse_inventory'
+          remarks: `Moved from shelf (${selectedOutlet}) to Warehouse (${activeWH})`
         },
         ...inventoryLogs
       ]);
 
-      alert(`Transferred ${qty} units of ${med.name} from Racks to Warehouse.`);
+      alert(`Transferred ${qty} units of ${med.name} from shelf (${selectedOutlet}) to Warehouse (${activeWH}).`);
     } else {
-      // WHToRack
-      const whItem = warehouseStock.find(w => w.medicineId === med.id);
-      if (!whItem || whItem.qty < qty) {
-        alert(`Insufficient stock in Warehouse (Current Warehouse Stock: ${whItem ? whItem.qty : 0} units).`);
+      // Warehouse -> Shop Shelf
+      // Check stock in warehouse
+      const whItem = warehouseStock.find(w => w.warehouseName === activeWH && w.medicineId === med.id);
+      const availableWHStock = whItem ? whItem.qty : 0;
+
+      if (availableWHStock < qty) {
+        alert(`Insufficient stock in ${activeWH} (Current Warehouse Stock: ${availableWHStock} units).`);
         return;
       }
 
-      setWarehouseStock(warehouseStock.map(w => 
-        w.medicineId === med.id ? { ...w, qty: w.qty - qty } : w
+      // Deduct from warehouseStock
+      setWarehouseStock(prev => prev.map(w => 
+        (w.warehouseName === activeWH && w.medicineId === med.id)
+          ? { ...w, qty: w.qty - qty }
+          : w
+      ).filter(w => w.qty > 0 || w.warehouseName === 'Central Warehouse A')); // Keep placeholder if central
+
+      // Add to target outletStocks
+      setOutletStocks(prev => prev.map(o => 
+        (o.outlet === activeOutlet && o.medicineId === med.id)
+          ? { ...o, stock: o.stock + qty }
+          : o
       ));
 
-      setMedicines(medicines.map(m => 
-        m.id === med.id ? { ...m, stock: m.stock + qty } : m
-      ));
-
+      // Add logs
       setInventoryLogs([
         {
           id: `TRX-${Date.now().toString().slice(-3)}`,
@@ -91,12 +149,12 @@ export function useWarehouseController(role) {
           type: 'Stock In',
           qty: qty,
           user: role || 'Admin',
-          remarks: 'Warehouse to active rack transfer'
+          remarks: `Received from Warehouse (${activeWH}) into shelf (${activeOutlet})`
         },
         ...inventoryLogs
       ]);
 
-      alert(`Transferred ${qty} units of ${med.name} from Warehouse to Racks.`);
+      alert(`Transferred ${qty} units of ${med.name} from Warehouse (${activeWH}) to shelf (${activeOutlet}).`);
     }
     setTransferQty('');
   };
@@ -110,6 +168,15 @@ export function useWarehouseController(role) {
     setTransferQty,
     transferDirection,
     setTransferDirection,
+    sourceWarehouse,
+    setSourceWarehouse,
+    targetOutlet,
+    setTargetOutlet,
+    selectedOutlet,
+    selectedWarehouse,
+    erpTopology,
+    setErpTopology,
+    warehouses,
     handleWarehouseTransfer
   };
 }

@@ -29,16 +29,30 @@ import AdministrationView from './modules/administration/AdministrationView';
 
 export default function PharmacyERP() {
   const navigate = useNavigate();
-  const { notifications } = useDB();
+  const { 
+    notifications,
+    selectedOutlet,
+    setSelectedOutlet,
+    erpTopology,
+    setErpTopology
+  } = useDB();
 
   // Retrieve initial role or set Admin
   const [role, setRole] = useState(() => {
-    return localStorage.getItem('pharmacy_role') || 'Admin';
+    const raw = localStorage.getItem('pharmacy_role') || 'Admin';
+    const normalized = raw.trim().toLowerCase();
+    if (normalized === 'admin') return 'Admin';
+    if (normalized === 'doctor') return 'Doctor';
+    if (normalized === 'staff') return 'Pharmacist';
+    if (normalized === 'pharmacist') return 'Pharmacist';
+    if (normalized === 'inventory' || normalized === 'inventory staff') return 'Inventory Staff';
+    if (normalized === 'purchase' || normalized === 'purchase manager') return 'Purchase Manager';
+    if (normalized === 'billing' || normalized === 'billing staff') return 'Billing Staff';
+    return raw;
   });
 
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [selectedOutlet, setSelectedOutlet] = useState('Main Pharmacy Branch');
   // Database Schema modal state
   const [schemaModalTable, setSchemaModalTable] = useState(null);
 
@@ -50,7 +64,7 @@ export default function PharmacyERP() {
 
   // Sidebar Modules with simple, simplified names
   const sidebarModules = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'DASHBOARD', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'DASHBOARD', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff', 'Doctor'] },
     
     { id: 'medicine-master', label: 'Medicine Master', icon: Package, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist'] },
     { id: 'supplier-management', label: 'Supplier Management', icon: Truck, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
@@ -64,14 +78,14 @@ export default function PharmacyERP() {
     { id: 'expiry', label: 'Expiry Management', icon: ShieldAlert, category: 'INVENTORY', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
     { id: 'cold-storage', label: 'Cold Storage', icon: Thermometer, category: 'INVENTORY', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
     
-    { id: 'prescription', label: 'Prescription', icon: FileText, category: 'PRESCRIPTION & DISPENSING', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
+    { id: 'prescription', label: 'Prescription', icon: FileText, category: 'PRESCRIPTION & DISPENSING', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff', 'Doctor'] },
     { id: 'dispensing', label: 'Dispensing', icon: UserCheck, category: 'PRESCRIPTION & DISPENSING', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
     
     { id: 'billing', label: 'Billing & POS Desk', icon: ShoppingCart, category: 'BILLING & PAYMENTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
     { id: 'returns', label: 'Refunds & Returns', icon: RefreshCw, category: 'BILLING & PAYMENTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
     { id: 'customer-management', label: 'Customer Management', icon: UserIcon, category: 'BILLING & PAYMENTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Billing Staff'] },
     
-    { id: 'notifications', label: 'Notifications', icon: Bell, category: 'NOTIFICATIONS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
+    { id: 'notifications', label: 'Notifications', icon: Bell, category: 'NOTIFICATIONS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff', 'Doctor'] },
     
     { id: 'reports', label: 'Reports', icon: BarChart3, category: 'REPORTS', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff', 'Purchase Manager', 'Billing Staff'] },
     
@@ -430,7 +444,7 @@ export default function PharmacyERP() {
                 value={selectedOutlet}
                 onChange={(e) => {
                   setSelectedOutlet(e.target.value);
-                  alert(`Switched active environment to ${e.target.value}`);
+                  alert(`Switched active outlet environment to: ${e.target.value}`);
                 }}
                 className="bg-transparent text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer"
               >
@@ -456,6 +470,7 @@ export default function PharmacyERP() {
                 <option value="Inventory Staff">Inventory Staff</option>
                 <option value="Purchase Manager">Purchase Manager</option>
                 <option value="Billing Staff">Billing Staff</option>
+                <option value="Doctor">Doctor</option>
               </select>
             </div>
 

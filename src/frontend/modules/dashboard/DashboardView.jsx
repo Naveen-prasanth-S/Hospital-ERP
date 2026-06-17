@@ -35,18 +35,37 @@ export default function DashboardView({ role, setActiveTab }) {
           </p>
         </div>
         <div className="relative z-10 flex items-center gap-2">
-          <button 
-            onClick={() => setActiveTab('billing')}
-            className="px-4 py-2.5 bg-white text-blue-800 rounded-xl text-xs font-bold shadow-md hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
-          >
-            Create New Bill
-          </button>
-          <button 
-            onClick={handleRackReallocationSimulation}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold shadow-md active:scale-[0.99] transition cursor-pointer"
-          >
-            Test Shelf Full Alarm
-          </button>
+          {role === 'Doctor' ? (
+            <>
+              <button 
+                onClick={() => setActiveTab('prescription')}
+                className="px-4 py-2.5 bg-white text-blue-800 rounded-xl text-xs font-bold shadow-md hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
+              >
+                Prescribe New Medicine
+              </button>
+              <button 
+                onClick={() => setActiveTab('prescription')}
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold shadow-md active:scale-[0.99] transition cursor-pointer"
+              >
+                View Patient Rx Logs
+              </button>
+            </>
+          ) : (
+            <>
+              <button 
+                onClick={() => setActiveTab('billing')}
+                className="px-4 py-2.5 bg-white text-blue-800 rounded-xl text-xs font-bold shadow-md hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
+              >
+                Create New Bill
+              </button>
+              <button 
+                onClick={handleRackReallocationSimulation}
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold shadow-md active:scale-[0.99] transition cursor-pointer"
+              >
+                Test Shelf Full Alarm
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -554,6 +573,148 @@ export default function DashboardView({ role, setActiveTab }) {
             </div>
           </div>
 
+        </div>
+      )}
+
+      {/* 7. DOCTOR DASHBOARD */}
+      {role === 'Doctor' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <div 
+              onClick={() => setActiveTab('prescription')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group"
+              title="Click to view all pending prescriptions"
+            >
+              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">My Pending Prescriptions</span>
+              <h3 className="text-2xl font-black text-slate-800 mt-1">{prescriptions.filter(p => p.status === 'Pending').length} Patients</h3>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Queue</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
+            </div>
+
+            <div 
+              onClick={() => setActiveTab('prescription')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-emerald-200 hover:scale-[1.01] transition-all duration-300 group"
+              title="Click to view dispensed prescriptions log"
+            >
+              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dispensed (Patient Log)</span>
+              <h3 className="text-2xl font-black text-emerald-600 mt-1">{prescriptions.filter(p => p.status === 'Dispensed').length} Cases</h3>
+              <div className="w-1.5 h-6 bg-emerald-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-emerald-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Patient Log</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
+            </div>
+
+            <div 
+              onClick={() => setActiveTab('prescription')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group"
+              title="Click to write a new prescription"
+            >
+              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Prescribe New Rx</span>
+              <h3 className="text-2xl font-black text-blue-600 mt-1">New Slip</h3>
+              <div className="w-1.5 h-6 bg-blue-600 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>Write Prescription</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
+            </div>
+
+            <div className="unique-card p-5 text-left relative overflow-hidden">
+              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Patient Visits</span>
+              <h3 className="text-2xl font-black text-slate-800 mt-1">12 Today</h3>
+              <div className="w-1.5 h-6 bg-indigo-500 rounded-full absolute right-4 top-5" />
+            </div>
+
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <div className="unique-card p-6 text-left space-y-4">
+              <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                Patient Visits vs Prescriptions (Last 7 Days)
+              </h4>
+              <div className="h-48 flex items-end justify-between gap-2 pt-6">
+                {[
+                  { day: 'Mon', visits: 10, rx: 8 },
+                  { day: 'Tue', visits: 12, rx: 11 },
+                  { day: 'Wed', visits: 8, rx: 7 },
+                  { day: 'Thu', visits: 15, rx: 14 },
+                  { day: 'Fri', visits: 11, rx: 9 },
+                  { day: 'Sat', visits: 7, rx: 6 },
+                  { day: 'Sun', visits: 4, rx: 3 },
+                ].map((d, idx) => {
+                  const maxVal = 18;
+                  const visitHeight = (d.visits / maxVal) * 100;
+                  const rxHeight = (d.rx / maxVal) * 100;
+                  return (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+                      <div className="w-full flex items-end justify-center gap-1 h-36">
+                        <div 
+                          style={{ height: `${visitHeight}%` }} 
+                          className="w-3 sm:w-4 bg-blue-500/20 hover:bg-blue-500 rounded-t-sm transition-all duration-300 relative cursor-pointer"
+                          title={`Visits: ${d.visits}`}
+                        >
+                          <span className="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[8px] px-1 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                            {d.visits}
+                          </span>
+                        </div>
+                        <div 
+                          style={{ height: `${rxHeight}%` }} 
+                          className="w-3 sm:w-4 bg-teal-500/30 hover:bg-teal-500 rounded-t-sm transition-all duration-300 relative cursor-pointer"
+                          title={`Prescriptions: ${d.rx}`}
+                        >
+                          <span className="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[8px] px-1 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                            {d.rx}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-slate-400 font-bold">{d.day}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex justify-center gap-6 text-[10px] font-bold text-slate-500 pt-2 border-t border-slate-100">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 bg-blue-500 rounded-sm" />
+                  <span>Patient Visits</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 bg-teal-500 rounded-sm" />
+                  <span>Prescriptions Written</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="unique-card p-6 text-left space-y-4">
+              <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                Top Prescribed Medicines (This Month)
+              </h4>
+              <div className="space-y-3">
+                {[
+                  { name: 'Paracetamol 650mg (Calpol)', count: 42, percentage: 85, color: 'bg-blue-500' },
+                  { name: 'Amoxicillin 500mg', count: 28, percentage: 60, color: 'bg-teal-500' },
+                  { name: 'Metformin 500mg', count: 21, percentage: 45, color: 'bg-indigo-500' },
+                  { name: 'Pantoprazole 40mg', count: 18, percentage: 38, color: 'bg-purple-500' },
+                  { name: 'Cetirizine 10mg', count: 15, percentage: 30, color: 'bg-pink-500' }
+                ].map((med, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-bold text-slate-600 font-sans">
+                      <span>{med.name}</span>
+                      <span>{med.count} times</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                      <div style={{ width: `${med.percentage}%` }} className={`h-full ${med.color} rounded-full`} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
         </div>
       )}
 

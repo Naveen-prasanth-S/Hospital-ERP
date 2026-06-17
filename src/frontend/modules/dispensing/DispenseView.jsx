@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, ShieldCheck, UserCheck } from 'lucide-react';
+import { Database, ShieldCheck, UserCheck, RefreshCw, AlertTriangle } from 'lucide-react';
 import { useDispenseController } from './useDispenseController';
 
 export default function DispenseView({
@@ -18,7 +18,10 @@ export default function DispenseView({
     fefoDispenseQty,
     setFefoDispenseQty,
     getFefoBatches,
-    handleFefoDispenseSubmit
+    handleFefoDispenseSubmit,
+    showSubstitution,
+    substitutes,
+    handleSelectSubstitute
   } = useDispenseController(
     role,
     fefoMedId,
@@ -78,8 +81,30 @@ export default function DispenseView({
               );
             })}
             {getFefoBatches(fefoMedId).length === 0 && (
-              <div className="col-span-2 text-center py-6 text-slate-400 text-xs font-semibold">
-                No active boxes registered for this medicine yet.
+              <div className="col-span-2 space-y-3">
+                <div className="text-center py-4 text-slate-400 text-xs font-semibold">
+                  ⚠️ No active stock for this medicine.
+                </div>
+                {showSubstitution && (
+                  <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3">
+                    <div className="flex items-center gap-2 text-amber-800 font-extrabold text-xs">
+                      <AlertTriangle size={14} /> Medicine Substitution Suggestions
+                    </div>
+                    <p className="text-[10px] text-amber-700 font-semibold">Same generic name — medicines with stock available:</p>
+                    {substitutes.map(sub => (
+                      <div key={sub.id} className="p-3 bg-white border border-amber-100 rounded-xl flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-slate-800 text-xs block">{sub.name}</span>
+                          <span className="text-[9px] text-slate-400">{sub.generic} — Stock: {sub.stock} pcs</span>
+                        </div>
+                        <button onClick={() => handleSelectSubstitute(sub.id)}
+                          className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[10px] font-bold transition cursor-pointer">
+                          Use as Substitute
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
