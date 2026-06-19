@@ -69,7 +69,7 @@ export default function PharmacyERP() {
     { id: 'medicine-master', label: 'Medicine Master', icon: Package, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist'] },
     { id: 'supplier-management', label: 'Supplier Management', icon: Truck, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
     { id: 'rack-management', label: 'Rack Management', icon: Layers, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
-    { id: 'warehouse-management', label: 'Warehouse Management', icon: ArrowLeftRight, category: 'MASTER MANAGEMENT', roles: ['Admin', 'Pharmacy Manager', 'Pharmacist', 'Inventory Staff'] },
+    { id: 'warehouse-management', label: 'Warehouse Management', icon: ArrowLeftRight, category: 'MASTER MANAGEMENT', roles: ['Admin'] },
     
     { id: 'purchase-management', label: 'Procurement & Orders', icon: Truck, category: 'PROCUREMENT', roles: ['Admin', 'Pharmacy Manager', 'Purchase Manager'] },
     
@@ -125,13 +125,13 @@ export default function PharmacyERP() {
       case 'medicine-master':
         return <MedicineView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'supplier-management':
-        return <SupplierView setSchemaModalTable={setSchemaModalTable} />;
+        return <SupplierView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'purchase-management':
         return <PurchaseView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'medicine-batch':
-        return <BatchView setSchemaModalTable={setSchemaModalTable} />;
+        return <BatchView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'rack-management':
-        return <RackView setSchemaModalTable={setSchemaModalTable} />;
+        return <RackView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'warehouse-management':
         return <WarehouseView role={role} setSchemaModalTable={setSchemaModalTable} />;
       case 'inventory':
@@ -139,6 +139,7 @@ export default function PharmacyERP() {
       case 'prescription':
         return (
           <PrescriptionView
+            role={role}
             dispenseRxId={dispenseRxId}
             setDispenseRxId={setDispenseRxId}
             rxDispenseItems={rxDispenseItems}
@@ -382,8 +383,12 @@ export default function PharmacyERP() {
             </div>
             {!isSidebarCollapsed && (
               <div className="text-left transition-all duration-300">
-                <h4 className="text-xs font-bold text-slate-200 leading-tight">System Operator</h4>
-                <span className="text-[10px] font-semibold text-slate-400 leading-none">{role}</span>
+                <h4 className="text-xs font-bold text-slate-200 leading-tight">
+                  System Operator
+                </h4>
+                <span className="text-[10px] font-semibold text-slate-400 leading-none">
+                  {role}
+                </span>
               </div>
             )}
           </div>
@@ -489,8 +494,12 @@ export default function PharmacyERP() {
             <div className="h-8 border-l border-slate-200" />
             <div className="flex items-center gap-2">
               <div className="text-right">
-                <span className="block text-[11px] font-extrabold text-slate-700 leading-tight">Welcome Operator</span>
-                <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest">{role} Portal</span>
+                <span className="block text-[11px] font-extrabold text-slate-700 leading-tight">
+                  Welcome Operator
+                </span>
+                <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                  {role} Portal
+                </span>
               </div>
               <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold border border-slate-200 shadow-sm">
                 <UserIcon size={14} />

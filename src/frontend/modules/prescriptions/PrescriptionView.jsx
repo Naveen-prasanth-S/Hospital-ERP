@@ -3,6 +3,7 @@ import { Database, FileText, CheckCircle, UserCheck, ShieldCheck, Plus, X, Steth
 import { useDB } from '../../db/DBContext';
 
 export default function PrescriptionView({
+  role,
   dispenseRxId,
   setDispenseRxId,
   rxDispenseItems,
@@ -14,6 +15,15 @@ export default function PrescriptionView({
 }) {
   const { prescriptions, setPrescriptions, medicines, auditLogs, setAuditLogs } = useDB();
   const [activeLocalTab, setActiveLocalTab] = useState('list');
+
+  const isDocOrMgmt = role === 'Doctor' || role === 'Admin' || role === 'Pharmacy Manager';
+
+  // Guard check
+  React.useEffect(() => {
+    if (activeLocalTab === 'new' && !isDocOrMgmt) {
+      setActiveLocalTab('list');
+    }
+  }, [activeLocalTab, isDocOrMgmt]);
 
   // ── NEW PRESCRIPTION FORM STATE ──────────────────────────────────────────
   const emptyRx = { patient: '', doctor: '', department: '', items: [{ name: '', qty: 1, dosage: '1-0-1', note: '' }] };
@@ -70,8 +80,8 @@ export default function PrescriptionView({
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
           {[
             { id: 'list', label: 'View Prescriptions', icon: <FileText size={13} /> },
-            { id: 'new', label: 'Add New Rx', icon: <Plus size={13} /> }
-          ].map(tab => (
+            isDocOrMgmt && { id: 'new', label: 'Add New Rx', icon: <Plus size={13} /> }
+          ].filter(Boolean).map(tab => (
             <button key={tab.id} onClick={() => setActiveLocalTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${activeLocalTab === tab.id ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
               {tab.icon}{tab.label}

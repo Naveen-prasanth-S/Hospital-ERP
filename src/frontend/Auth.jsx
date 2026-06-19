@@ -1,44 +1,201 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { 
   Mail, Lock, ArrowRight, User, Key, Award, Activity, 
-  Calendar, HeartPulse, TrendingUp, ShieldCheck, 
+  Calendar, HeartPulse, TrendingUp, ShieldCheck, ShieldAlert,
   Stethoscope, Heart, Settings, HelpCircle 
 } from 'lucide-react';
 import doctorImg from '../assets/doctor.png';
+
+// Dynamically determine the backend base API URL
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export default function Auth() {
   const location = useLocation();
   const navigate = useNavigate();
   const isRegister = location.pathname === '/register';
-  const [loginRole, setLoginRole] = React.useState('doctor');
+  
+  // Segmented selector role (primarily for placeholder guidance)
+  const [loginRole, setLoginRole] = React.useState('pharmacist');
 
-  const handleLoginSubmit = (e) => {
-    e.preventDefault();
-    localStorage.setItem('pharmacy_role', loginRole);
-    navigate('/pharmacy');
+  // Input States
+  const [loginEmail, setLoginEmail] = React.useState('');
+  const [loginPassword, setLoginPassword] = React.useState('');
+  
+  const [registerUsername, setRegisterUsername] = React.useState('');
+  const [registerEmail, setRegisterEmail] = React.useState('');
+  const [registerRoleName, setRegisterRoleName] = React.useState('Pharmacist');
+  const [registerPassword, setRegisterPassword] = React.useState('');
+  const [registerConfirmPassword, setRegisterConfirmPassword] = React.useState('');
+
+  // API Status & Feedback states
+  const [errorMsg, setErrorMsg] = React.useState('');
+  const [successMsg, setSuccessMsg] = React.useState('');
+  const [loading, setLoading] = React.useState(false);
+  const [availableRoles, setAvailableRoles] = React.useState([]);
+
+  // Fetch available roles on load to populate registration drop-down
+  React.useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const res = await axios.get(`${API_BASE_URL}/auth/roles`);
+        if (res.data && res.data.success) {
+          setAvailableRoles(res.data.data);
+          // Set default register role to the first one fetched if available
+          if (res.data.data.length > 0) {
+            setRegisterRoleName(res.data.data[0].name || res.data.data[0].id);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load roles from backend, using default static roles:', err);
+        setAvailableRoles([
+          { id: '1', name: 'Pharmacist', displayName: 'Pharmacist' },
+          { id: '2', name: 'Admin', displayName: 'Administrator' },
+          { id: '3', name: 'Super Admin', displayName: 'Super Administrator' },
+          { id: '4', name: 'Store Manager', displayName: 'Store / Inventory Manager' },
+          { id: '5', name: 'Cashier', displayName: 'Cashier / Billing Staff' }
+        ]);
+      }
+    };
+    fetchRoles();
+  }, []);
+
+  // Clear messages when user switches pages
+  React.useEffect(() => {
+    setErrorMsg('');
+    setSuccessMsg('');
+  }, [location.pathname]);
+
+  // Map backend role names to frontend ERP permission classes
+  const mapRoleToFrontend = (roleVal) => {
+    if (!roleVal) return 'Pharmacist';
+    
+    let roleStr = '';
+    if (typeof roleVal === 'string') {
+      roleStr = roleVal;
+    } else if (roleVal && typeof roleVal.name === 'string') {
+      roleStr = roleVal.name;
+    } else {
+      return 'Pharmacist';
+    }
+
+    const normalized = roleStr.trim().toLowerCase();
+    if (normalized === 'admin' || normalized === 'super admin' || normalized === 'superadmin') return 'Admin';
+    if (normalized === 'pharmacist') return 'Pharmacist';
+    if (normalized === 'store manager' || normalized === 'storemanager') return 'Inventory Staff';
+    if (normalized === 'cashier') return 'Billing Staff';
+    
+    // Default system fallbacks
+    if (normalized === 'doctor') return 'Doctor';
+    if (normalized === 'nurse' || normalized === 'staff') return 'Pharmacist';
+    if (normalized === 'inventory staff' || normalized === 'inventory_staff') return 'Inventory Staff';
+    if (normalized === 'purchase manager' || normalized === 'purchase_manager') return 'Purchase Manager';
+    if (normalized === 'billing staff' || normalized === 'billing_staff') return 'Billing Staff';
+    if (normalized === 'pharmacy manager' || normalized === 'pharmacy_manager') return 'Pharmacy Manager';
+    
+    // Capitalize fallback
+    return roleStr.charAt(0).toUpperCase() + roleStr.slice(1);
   };
 
-  const handleRegisterSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    localStorage.setItem('pharmacy_role', 'pharmacist');
-    navigate('/pharmacy');
+    setErrorMsg('');
+    setSuccessMsg('');
+    setLoading(true);
+
+    try {
+      const response = await axios.post(`${API_BASE_URL}/auth/login`, {
+        email: loginEmail,
+        password: loginPassword
+      });
+
+      if (response.data && response.data.success) {
+        const { accessToken, user } = response.data.data || {};
+        
+        if (accessToken) {
+          localStorage.setItem('pharmacy_token', accessToken);
+        }
+
+        const mappedRole = mapRoleToFrontend(user?.role || loginRole);
+        localStorage.setItem('pharmacy_role', mappedRole);
+        
+        if (user) {
+          localStorage.setItem('pharmacy_user', JSON.stringify(user));
+        }
+
+        setSuccessMsg('Login successful! Redirecting...');
+        setTimeout(() => {
+          navigate('/pharmacy');
+        }, 800);
+      } else {
+        setErrorMsg(response.data.message || 'Login failed.');
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.response?.data?.message || 'Failed to connect to backend authentication server.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    if (registerPassword !== registerConfirmPassword) {
+      setErrorMsg('Passwords do not match.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await axios.post(`${API_BASE_URL}/auth/register`, {
+        username: registerUsername,
+        email: registerEmail,
+        roleName: registerRoleName,
+        password: registerPassword
+      });
+
+      if (response.data && response.data.success) {
+        setSuccessMsg('Registration successful! Redirecting to login...');
+        
+        // Redirect to login form after brief delay
+        setTimeout(() => {
+          navigate('/login');
+          // Clear inputs
+          setRegisterUsername('');
+          setRegisterEmail('');
+          setRegisterPassword('');
+          setRegisterConfirmPassword('');
+        }, 1500);
+      } else {
+        setErrorMsg(response.data.message || 'Registration failed.');
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.response?.data?.message || 'Registration failed. Check inputs.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleAuth = () => {
     alert('Authenticating with Google... (Mock Action)');
   };
 
-  // Dynamic placeholders depending on portal role
+  // Dynamic placeholders depending on portal role selected
   const getEmailPlaceholder = () => {
     switch (loginRole) {
-      case 'staff':
-        return 'nurse@hcare.com';
+      case 'cashier':
+        return 'cashier@hcare.com';
       case 'admin':
         return 'admin@hcare.com';
-      case 'doctor':
+      case 'pharmacist':
       default:
-        return 'doctor@hcare.com';
+        return 'pharmacist@hcare.com';
     }
   };
 
@@ -63,7 +220,7 @@ export default function Auth() {
           {/* Interactive group wrapper */}
           <div className="relative group w-full max-w-md animate-fade-in-up">
             
-            {/* Animated Arrows pointing to the Box from Left - visible only when mouse hovers the card (group) */}
+            {/* Animated Arrows pointing to the Box from Left */}
             <div className="hidden xl:flex flex-col gap-6 absolute -left-20 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
               <div className="animate-arrow-1 text-blue-400">
                 <ArrowRight size={36} strokeWidth={3} />
@@ -76,7 +233,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* The Glass Container Box (Stable / Stationary) */}
+            {/* The Glass Container Box */}
             <div className="glass-panel w-full p-8 sm:p-10 rounded-[32px] border border-blue-100/50 shadow-[0_15px_40px_rgba(59,130,246,0.02)] hover:shadow-[0_25px_50px_rgba(59,130,246,0.08)] relative transition-all duration-500 overflow-hidden">
               
               {/* ======================================== */}
@@ -112,31 +269,45 @@ export default function Auth() {
                   <p className="text-xs text-slate-500 mt-2">Sign in to your hospital department dashboard.</p>
                 </div>
 
+                {/* Feedback Alerts */}
+                {errorMsg && !isRegister && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-2xl text-xs font-bold text-red-700 mb-4 animate-fade-in-up text-left flex items-start gap-2">
+                    <ShieldAlert size={14} className="text-red-600 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+                {successMsg && !isRegister && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-emerald-800 mb-4 animate-fade-in-up text-left flex items-start gap-2">
+                    <ShieldCheck size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{successMsg}</span>
+                  </div>
+                )}
+
                 {/* Portal Segmented Selector */}
                 <div className="grid grid-cols-3 gap-2 mb-6">
                   <button
                     type="button"
-                    onClick={() => setLoginRole('doctor')}
+                    onClick={() => setLoginRole('pharmacist')}
                     className={`py-2.5 px-2 rounded-xl border text-[11px] font-bold transition-all duration-200 cursor-pointer flex flex-col items-center gap-1.5 ${
-                      loginRole === 'doctor'
+                      loginRole === 'pharmacist'
                         ? 'border-blue-500 bg-blue-50/80 text-blue-700 shadow-sm shadow-blue-100'
                         : 'border-slate-100 bg-slate-50/50 hover:bg-slate-50 text-slate-500'
                     }`}
                   >
-                    <Stethoscope size={15} />
-                    Medical Staff
+                    <Activity size={15} />
+                    Pharmacy Staff
                   </button>
                   <button
                     type="button"
-                    onClick={() => setLoginRole('staff')}
+                    onClick={() => setLoginRole('cashier')}
                     className={`py-2.5 px-2 rounded-xl border text-[11px] font-bold transition-all duration-200 cursor-pointer flex flex-col items-center gap-1.5 ${
-                      loginRole === 'staff'
+                      loginRole === 'cashier'
                         ? 'border-blue-500 bg-blue-50/80 text-blue-700 shadow-sm shadow-blue-100'
                         : 'border-slate-100 bg-slate-50/50 hover:bg-slate-50 text-slate-500'
                     }`}
                   >
-                    <Heart size={15} />
-                    Nursing/Staff
+                    <TrendingUp size={15} />
+                    Billing Staff
                   </button>
                   <button
                     type="button"
@@ -166,6 +337,8 @@ export default function Auth() {
                         type="email"
                         required
                         placeholder={getEmailPlaceholder()}
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
                         className="block w-full pl-11 pr-4 py-3 bg-white/70 border border-slate-200 rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm"
                       />
                     </div>
@@ -192,6 +365,8 @@ export default function Auth() {
                         type="password"
                         required
                         placeholder="••••••••"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
                         className="block w-full pl-11 pr-4 py-3 bg-white/70 border border-slate-200 rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm"
                       />
                     </div>
@@ -211,9 +386,10 @@ export default function Auth() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-2xl font-bold tracking-wide shadow-md shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all duration-150 cursor-pointer text-center text-sm"
+                    disabled={loading}
+                    className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-2xl font-bold tracking-wide shadow-md shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all duration-150 cursor-pointer text-center text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Sign In to Dashboard
+                    {loading ? 'Validating credentials...' : 'Sign In to Dashboard'}
                   </button>
                 </form>
 
@@ -296,11 +472,25 @@ export default function Auth() {
                   <p className="text-xs text-slate-500 mt-1">Get started with our state-of-the-art Hospital ERP system.</p>
                 </div>
 
+                {/* Feedback Alerts */}
+                {errorMsg && isRegister && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-2xl text-xs font-bold text-red-700 mb-4 animate-fade-in-up text-left flex items-start gap-2">
+                    <ShieldAlert size={14} className="text-red-600 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+                {successMsg && isRegister && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-emerald-800 mb-4 animate-fade-in-up text-left flex items-start gap-2">
+                    <ShieldCheck size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{successMsg}</span>
+                  </div>
+                )}
+
                 {/* Registration Form */}
                 <form onSubmit={handleRegisterSubmit} className="space-y-4">
                   <div className="text-left">
                     <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                      Full Name
+                      Username / Full Name
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
@@ -310,6 +500,8 @@ export default function Auth() {
                         type="text"
                         required
                         placeholder="Dr. Sarah Connor"
+                        value={registerUsername}
+                        onChange={(e) => setRegisterUsername(e.target.value)}
                         className="block w-full pl-10 pr-4 py-2.5 bg-white/70 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm"
                       />
                     </div>
@@ -327,6 +519,8 @@ export default function Auth() {
                         type="email"
                         required
                         placeholder="sarah.c@hcare.com"
+                        value={registerEmail}
+                        onChange={(e) => setRegisterEmail(e.target.value)}
                         className="block w-full pl-10 pr-4 py-2.5 bg-white/70 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm"
                       />
                     </div>
@@ -342,12 +536,25 @@ export default function Auth() {
                       </div>
                       <select
                         required
+                        value={registerRoleName}
+                        onChange={(e) => setRegisterRoleName(e.target.value)}
                         className="block w-full pl-10 pr-4 py-2.5 bg-white/70 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm appearance-none cursor-pointer"
                       >
-                        <option value="doctor">Doctor</option>
-                        <option value="nurse">Nurse</option>
-                        <option value="admin">Administrator</option>
-                        <option value="patient">Patient Portal</option>
+                        {availableRoles.length > 0 ? (
+                          availableRoles.map(r => (
+                            <option key={r.id || r.name} value={r.name}>
+                              {r.displayName || r.name.charAt(0).toUpperCase() + r.name.slice(1)}
+                            </option>
+                          ))
+                        ) : (
+                          <>
+                            <option value="Pharmacist">Pharmacist</option>
+                            <option value="Admin">Administrator</option>
+                            <option value="Super Admin">Super Administrator</option>
+                            <option value="Store Manager">Store / Inventory Manager</option>
+                            <option value="Cashier">Cashier / Billing Staff</option>
+                          </>
+                        )}
                       </select>
                     </div>
                   </div>
@@ -365,6 +572,8 @@ export default function Auth() {
                           type="password"
                           required
                           placeholder="••••••••"
+                          value={registerPassword}
+                          onChange={(e) => setRegisterPassword(e.target.value)}
                           className="block w-full pl-10 pr-4 py-2.5 bg-white/70 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm"
                         />
                       </div>
@@ -382,6 +591,8 @@ export default function Auth() {
                           type="password"
                           required
                           placeholder="••••••••"
+                          value={registerConfirmPassword}
+                          onChange={(e) => setRegisterConfirmPassword(e.target.value)}
                           className="block w-full pl-10 pr-4 py-2.5 bg-white/70 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200 shadow-sm text-sm"
                         />
                       </div>
@@ -403,9 +614,10 @@ export default function Auth() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-2xl font-bold tracking-wide shadow-md shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all duration-150 cursor-pointer text-center text-sm"
+                    disabled={loading}
+                    className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-2xl font-bold tracking-wide shadow-md shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all duration-150 cursor-pointer text-center text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Create ERP Account
+                    {loading ? 'Creating account...' : 'Create ERP Account'}
                   </button>
                 </form>
 

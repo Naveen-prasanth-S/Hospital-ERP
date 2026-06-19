@@ -1,6 +1,7 @@
-import React from 'react';
-import { Database, Layers, Plus } from 'lucide-react';
+import React, { useState } from 'react';
+import { Database, Layers, Plus, X, Info, ShieldAlert, ShieldCheck, Thermometer } from 'lucide-react';
 import { useBatchController } from './useBatchController';
+import { useDB } from '../../db/DBContext';
 
 export default function BatchView({ setSchemaModalTable }) {
   const {
@@ -17,6 +18,17 @@ export default function BatchView({ setSchemaModalTable }) {
     handleAddBatch,
     recallBatch
   } = useBatchController();
+
+  const { racks } = useDB();
+
+  // State to hold the medicine item selected for details lookup modal
+  const [selectedMed, setSelectedMed] = useState(null);
+
+  // Helper to open modal with full medicine detail
+  const handleMedicineClick = (med) => {
+    if (!med) return;
+    setSelectedMed(med);
+  };
 
   return (
     <div className="space-y-6">
@@ -60,7 +72,16 @@ export default function BatchView({ setSchemaModalTable }) {
                   const med = medicines.find(m => m.id === b.medicineId);
                   return (
                     <tr key={b.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                      <td className="py-3 font-bold text-slate-700">{med?.name || 'Unknown'}</td>
+                      <td className="py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleMedicineClick(med)}
+                          className="font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition cursor-pointer text-left focus:outline-none"
+                          title="Click to view detailed clinical and storage info"
+                        >
+                          {med?.name || 'Unknown'}
+                        </button>
+                      </td>
                       <td className="py-3 font-mono font-bold text-slate-600">{b.batchNumber}</td>
                       <td className="py-3 text-center text-slate-500 font-semibold">{b.expiryDate}</td>
                       <td className="py-3 text-center font-bold text-slate-700">{b.stock} pcs</td>
@@ -122,7 +143,7 @@ export default function BatchView({ setSchemaModalTable }) {
                 type="text"
                 placeholder="e.g. B-LIP-22"
                 value={batchNumber}
-                onChange={(e) => setBatchNumber(e.target.value)}
+                onChange={(e) => setFormBatchNumber ? setFormBatchNumber(e.target.value) : setBatchNumber(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
                 required
               />
@@ -159,6 +180,142 @@ export default function BatchView({ setSchemaModalTable }) {
           </form>
         </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* MEDICINE DETAIL MODAL POPUP */}
+      {/* ========================================================= */}
+      {selectedMed && (() => {
+        const associatedBatches = batches.filter(b => b.medicineId === selectedMed.id);
+        const rackInfo = racks.find(r => r.id === selectedMed.rack);
+        
+        return (
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-[32px] border border-slate-200 shadow-2xl p-6 sm:p-8 w-full max-w-lg text-left space-y-5 animate-fade-in-up">
+              
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-800 rounded">
+                      {selectedMed.brand} Brand
+                    </span>
+                    {selectedMed.rxRequired ? (
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-red-50 text-red-800 rounded border border-red-200/50 flex items-center gap-0.5">
+                        <ShieldAlert size={11} className="text-red-600" /> Rx Required
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-slate-100 text-slate-700 rounded flex items-center gap-0.5">
+                        <ShieldCheck size={11} className="text-slate-600" /> OTC
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-black text-slate-800 mt-1.5 leading-tight">{selectedMed.name}</h3>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-tight mt-0.5">Generic: {selectedMed.generic}</p>
+                </div>
+                <button
+                  onClick={() => setSelectedMed(null)}
+                  className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Medicine Therapeutic Description */}
+              <div className="p-4 bg-emerald-50/50 border border-emerald-100 rounded-2xl text-xs space-y-2.5 text-slate-700">
+                <h5 className="font-extrabold uppercase text-emerald-800 tracking-wider flex items-center gap-1.5 text-[10px]">
+                  <Info size={13} /> Therapeutic Indication & Purpose
+                </h5>
+                <p className="leading-relaxed font-semibold">
+                  {selectedMed.description || 'No therapeutic description provided for this medicine catalog entry.'}
+                </p>
+              </div>
+
+              {/* Grid with stock, location and pricing details */}
+              <div className="grid grid-cols-2 gap-4 text-xs font-bold text-slate-500">
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                  <span className="text-[9px] uppercase tracking-wider text-slate-400">Shelf Storage Location</span>
+                  <p className="text-slate-800 text-sm font-black flex items-center gap-1.5">
+                    <span className="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">{selectedMed.rack || 'N/A'}</span>
+                    {rackInfo ? rackInfo.targetSymptom : 'General Slot'}
+                  </p>
+                  <span className="text-[9px] font-semibold text-slate-400 block mt-0.5">
+                    Category: {rackInfo ? rackInfo.category : 'Unclassified'}
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                  <span className="text-[9px] uppercase tracking-wider text-slate-400">Inventory Status</span>
+                  <p className="text-slate-800 text-sm font-black">
+                    {selectedMed.stock} pcs <span className="text-xs font-semibold text-slate-400">on shelf</span>
+                  </p>
+                  <span className={`text-[9px] font-semibold block mt-0.5 ${selectedMed.stock <= selectedMed.minStock ? 'text-red-500' : 'text-slate-400'}`}>
+                    Min Stock Threshold: {selectedMed.minStock} pcs
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                  <span className="text-[9px] uppercase tracking-wider text-slate-400">Retail Unit Pricing</span>
+                  <p className="text-emerald-700 text-sm font-black">
+                    ₹ {selectedMed.price?.toFixed(2)}
+                  </p>
+                  <span className="text-[9px] font-semibold text-slate-400 block mt-0.5">
+                    GST Rate applied: {selectedMed.gstRate || 12}%
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                  <span className="text-[9px] uppercase tracking-wider text-slate-400">Cold Chain Requirement</span>
+                  <p className="text-slate-800 text-sm font-black flex items-center gap-1">
+                    <Thermometer size={14} className={selectedMed.tempRequirement === 'Cold' ? 'text-blue-500' : 'text-amber-500'} />
+                    {selectedMed.tempRequirement === 'Cold' ? 'Cold Storage (2-8°C)' : 'Room Temp (Normal)'}
+                  </p>
+                  <span className="text-[9px] font-semibold text-slate-400 block mt-0.5">
+                    SKU: {selectedMed.sku}
+                  </span>
+                </div>
+              </div>
+
+              {/* Batches Sub-table list */}
+              <div className="space-y-2.5">
+                <h5 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Registered Batch Lots ({associatedBatches.length})</h5>
+                <div className="max-h-36 overflow-y-auto border border-slate-100 rounded-2xl">
+                  <table className="w-full text-left text-[11px] border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-100 text-slate-400 font-extrabold uppercase text-[9px]">
+                        <th className="p-2.5 pl-4">Batch Lot No.</th>
+                        <th className="p-2.5 text-center">Expiry</th>
+                        <th className="p-2.5 text-center">Qty</th>
+                        <th className="p-2.5 text-center pr-4">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {associatedBatches.map(b => (
+                        <tr key={b.id} className="border-b border-slate-50 hover:bg-slate-50/50">
+                          <td className="p-2.5 pl-4 font-mono font-extrabold text-slate-700">{b.batchNumber}</td>
+                          <td className="p-2.5 text-center text-slate-500 font-semibold">{b.expiryDate}</td>
+                          <td className="p-2.5 text-center font-bold text-slate-700">{b.stock} pcs</td>
+                          <td className="p-2.5 text-center pr-4">
+                            {b.status === 'Active' ? (
+                              <span className="text-[9px] font-bold text-blue-600">Active</span>
+                            ) : (
+                              <span className="text-[9px] font-bold text-red-500">{b.status}</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                      {associatedBatches.length === 0 && (
+                        <tr>
+                          <td colSpan="4" className="p-4 text-center text-slate-400 italic">No batch lots registered for this medicine.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

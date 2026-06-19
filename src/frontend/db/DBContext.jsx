@@ -31,13 +31,13 @@ export function DBProvider({ children }) {
   ];
 
   const initialMedicines = [
-    { id: 1, name: 'Calpol 650mg', generic: 'Paracetamol 650mg', brand: 'Calpol', sku: 'SKU-CAL-001', category: 'Analgesic', manufacturer: 'GlaxoSmithKline', price: 32.50, stock: 150, minStock: 20, rack: 'A1', tempRequirement: 'Normal', activeBatches: 2, gstRate: 12, rxRequired: false },
-    { id: 2, name: 'Insulin Glargine 100 IU/ml', generic: 'Insulin Glargine', brand: 'Lantus', sku: 'SKU-INS-002', category: 'Anti-diabetic', manufacturer: 'Sanofi India', price: 420.00, stock: 15, minStock: 10, rack: 'Cold-1', tempRequirement: 'Cold', activeBatches: 1, gstRate: 5, rxRequired: true },
-    { id: 3, name: 'Amoxicillin 500mg', generic: 'Amoxicillin Trihydrate', brand: 'Novamox', sku: 'SKU-AMX-003', category: 'Antibiotic', manufacturer: 'Alkem Laboratories', price: 85.00, stock: 8, minStock: 15, rack: 'A2', tempRequirement: 'Normal', activeBatches: 1, gstRate: 12, rxRequired: true },
-    { id: 4, name: 'Lipitor 10mg', generic: 'Atorvastatin Calcium', brand: 'Lipitor', sku: 'SKU-LIP-004', category: 'Cardiovascular', manufacturer: 'Pfizer Ltd', price: 115.00, stock: 0, minStock: 12, rack: 'B1', tempRequirement: 'Normal', activeBatches: 0, gstRate: 12, rxRequired: true },
-    { id: 5, name: 'Covishield Vaccine', generic: 'ChAdOx1-S Recombinant', brand: 'Covishield', sku: 'SKU-COV-005', category: 'Vaccine', manufacturer: 'Serum Institute of India', price: 780.00, stock: 45, minStock: 15, rack: 'Cold-2', tempRequirement: 'Cold', activeBatches: 2, gstRate: 5, rxRequired: true },
-    { id: 6, name: 'Metformin 500mg', generic: 'Metformin Hydrochloride', brand: 'Glycomet', sku: 'SKU-MET-006', category: 'Anti-diabetic', manufacturer: 'USV Pharma', price: 18.00, stock: 200, minStock: 30, rack: 'A3', tempRequirement: 'Normal', activeBatches: 1, gstRate: 12, rxRequired: false },
-    { id: 7, name: 'Pantocid 40mg', generic: 'Pantoprazole Sodium', brand: 'Pantocid', sku: 'SKU-PAN-007', category: 'Antacid', manufacturer: 'Sun Pharmaceutical', price: 65.00, stock: 120, minStock: 25, rack: 'B2', tempRequirement: 'Normal', activeBatches: 2, gstRate: 12, rxRequired: false }
+    { id: 1, name: 'Calpol 650mg', generic: 'Paracetamol 650mg', brand: 'Calpol', sku: 'SKU-CAL-001', category: 'Analgesic', manufacturer: 'GlaxoSmithKline', price: 32.50, stock: 150, minStock: 20, rack: 'A1', tempRequirement: 'Normal', activeBatches: 2, gstRate: 12, rxRequired: false, description: 'Used for relieving mild to moderate pain, including headache, toothache, backache, and period pain, and reducing fever caused by illnesses like cold and flu.' },
+    { id: 2, name: 'Insulin Glargine 100 IU/ml', generic: 'Insulin Glargine', brand: 'Lantus', sku: 'SKU-INS-002', category: 'Anti-diabetic', manufacturer: 'Sanofi India', price: 420.00, stock: 15, minStock: 10, rack: 'Cold-1', tempRequirement: 'Cold', activeBatches: 1, gstRate: 5, rxRequired: true, description: 'A long-acting insulin used to treat type 1 or type 2 diabetes mellitus by helping control high blood sugar levels throughout the day.' },
+    { id: 3, name: 'Amoxicillin 500mg', generic: 'Amoxicillin Trihydrate', brand: 'Novamox', sku: 'SKU-AMX-003', category: 'Antibiotic', manufacturer: 'Alkem Laboratories', price: 85.00, stock: 8, minStock: 15, rack: 'A2', tempRequirement: 'Normal', activeBatches: 1, gstRate: 12, rxRequired: true, description: 'An antibiotic used to treat bacterial infections, such as chest infections (including pneumonia), dental abscesses, and urinary tract infections (UTIs).' },
+    { id: 4, name: 'Lipitor 10mg', generic: 'Atorvastatin Calcium', brand: 'Lipitor', sku: 'SKU-LIP-004', category: 'Cardiovascular', manufacturer: 'Pfizer Ltd', price: 115.00, stock: 0, minStock: 12, rack: 'B1', tempRequirement: 'Normal', activeBatches: 0, gstRate: 12, rxRequired: true, description: 'A cardiovascular statin medicine used to lower "bad" cholesterol (LDL) and triglycerides in the blood, and raise "good" cholesterol (HDL), lowering risks of stroke or heart attack.' },
+    { id: 5, name: 'Covishield Vaccine', generic: 'ChAdOx1-S Recombinant', brand: 'Covishield', sku: 'SKU-COV-005', category: 'Vaccine', manufacturer: 'Serum Institute of India', price: 780.00, stock: 45, minStock: 15, rack: 'Cold-2', tempRequirement: 'Cold', activeBatches: 2, gstRate: 5, rxRequired: true, description: 'An immunization vaccine indicated for active immunization to prevent COVID-19 disease caused by the SARS-CoV-2 virus.' },
+    { id: 6, name: 'Metformin 500mg', generic: 'Metformin Hydrochloride', brand: 'Glycomet', sku: 'SKU-MET-006', category: 'Anti-diabetic', manufacturer: 'USV Pharma', price: 18.00, stock: 200, minStock: 30, rack: 'A3', tempRequirement: 'Normal', activeBatches: 1, gstRate: 12, rxRequired: false, description: 'A biguanide oral antidiabetic medicine used to improve glycemic control in people with type 2 diabetes mellitus by reducing glucose production in the liver.' },
+    { id: 7, name: 'Pantocid 40mg', generic: 'Pantoprazole Sodium', brand: 'Pantocid', sku: 'SKU-PAN-007', category: 'Antacid', manufacturer: 'Sun Pharmaceutical', price: 65.00, stock: 120, minStock: 25, rack: 'B2', tempRequirement: 'Normal', activeBatches: 2, gstRate: 12, rxRequired: false, description: 'A proton pump inhibitor (PPI) that reduces stomach acid production, used to treat gastroesophageal reflux disease (GERD), acid reflux, heartburn, and stomach ulcers.' }
   ];
 
   const initialBatches = [
@@ -50,13 +50,13 @@ export function DBProvider({ children }) {
   ];
 
   const initialRacks = [
-    { id: 'A1', category: 'Analgesics', capacity: 150, currentUsage: 150, status: 'Full' },
-    { id: 'A2', category: 'Antibiotics', capacity: 100, currentUsage: 8, status: 'Active' },
-    { id: 'A3', category: 'Anti-diabetic', capacity: 250, currentUsage: 200, status: 'Active' },
-    { id: 'B1', category: 'Cardiovascular', capacity: 120, currentUsage: 0, status: 'Active' },
-    { id: 'B2', category: 'Antacids', capacity: 150, currentUsage: 120, status: 'Active' },
-    { id: 'Cold-1', category: 'Insulins (Freezer)', capacity: 50, currentUsage: 15, status: 'Active' },
-    { id: 'Cold-2', category: 'Vaccines (Freezer)', capacity: 50, currentUsage: 45, status: 'Active' }
+    { id: 'A1', mainRack: 'A', slot: '1', targetSymptom: 'Head & Stomach', category: 'Analgesics', capacity: 150, currentUsage: 150, status: 'Full' },
+    { id: 'A2', mainRack: 'A', slot: '2', targetSymptom: 'Infections', category: 'Antibiotics', capacity: 100, currentUsage: 8, status: 'Active' },
+    { id: 'A3', mainRack: 'A', slot: '3', targetSymptom: 'Diabetes', category: 'Anti-diabetic', capacity: 250, currentUsage: 200, status: 'Active' },
+    { id: 'B1', mainRack: 'B', slot: '1', targetSymptom: 'Heart & BP', category: 'Cardiovascular', capacity: 120, currentUsage: 0, status: 'Active' },
+    { id: 'B2', mainRack: 'B', slot: '2', targetSymptom: 'Stomach Acid', category: 'Antacids', capacity: 150, currentUsage: 120, status: 'Active' },
+    { id: 'Cold-1', mainRack: 'Cold', slot: '1', targetSymptom: 'Insulins', category: 'Insulins (Freezer)', capacity: 50, currentUsage: 15, status: 'Active' },
+    { id: 'Cold-2', mainRack: 'Cold', slot: '2', targetSymptom: 'Vaccines', category: 'Vaccines (Freezer)', capacity: 50, currentUsage: 45, status: 'Active' }
   ];
 
   const initialMedicineLocations = [
@@ -156,8 +156,8 @@ export function DBProvider({ children }) {
   ];
 
   const initialSupplierInvoices = [
-    { id: 'INV-SUP-901', supplierId: 2, date: '2026-06-10 11:00 AM', invoiceNumber: 'AP-4491', amount: 4500.00, remarks: 'Acquired 50 Novamox strips', status: 'Unpaid' },
-    { id: 'INV-SUP-902', supplierId: 3, date: '2026-06-11 03:30 PM', invoiceNumber: 'UN-8822', amount: 12400.00, remarks: 'Acquired 10 Lantus boxes', status: 'Unpaid' }
+    { id: 'INV-SUP-901', supplierId: 2, date: '2026-06-10 11:00 AM', invoiceNumber: 'AP-4491', amount: 4500.00, vehicleNumber: 'MH-12-PQ-9988', contactNumber: '+91 9988776655', deliveredBy: 'Ramesh Kumar', receivedBy: 'Karan Singh', remarks: 'Acquired 50 Novamox strips', status: 'Unpaid' },
+    { id: 'INV-SUP-902', supplierId: 3, date: '2026-06-11 03:30 PM', invoiceNumber: 'UN-8822', amount: 12400.00, vehicleNumber: 'DL-3C-AS-1234', contactNumber: '+91 9876543210', deliveredBy: 'Sanjay Dutt', receivedBy: 'Karan Singh', remarks: 'Acquired 10 Lantus boxes', status: 'Unpaid' }
   ];
 
   const initialSupplierPayments = [
@@ -251,11 +251,34 @@ export function DBProvider({ children }) {
 
   const [medicinesList, setMedicinesList] = useState(() => {
     const saved = localStorage.getItem('db_medicines_list');
-    if (saved) return JSON.parse(saved);
+    let loaded = null;
+    if (saved) {
+      try {
+        loaded = JSON.parse(saved);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    if (!loaded) {
+      const savedMeds = localStorage.getItem('db_medicines');
+      if (savedMeds) {
+        try {
+          loaded = JSON.parse(savedMeds);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
     
-    const savedMeds = localStorage.getItem('db_medicines');
-    if (savedMeds) return JSON.parse(savedMeds);
-    
+    if (loaded && loaded.length > 0) {
+      return loaded.map(item => {
+        const initial = initialMedicines.find(m => m.id === item.id);
+        return {
+          ...item,
+          description: item.description || (initial ? initial.description : '')
+        };
+      });
+    }
     return initialMedicines;
   });
 
@@ -336,7 +359,28 @@ export function DBProvider({ children }) {
   const [medicineCategories, setMedicineCategories] = useState(() => JSON.parse(localStorage.getItem('db_med_categories')) || initialMedicineCategories);
   const [manufacturers, setManufacturers] = useState(() => JSON.parse(localStorage.getItem('db_manufacturers')) || initialManufacturers);
   const [batches, setBatches] = useState(() => JSON.parse(localStorage.getItem('db_batches')) || initialBatches);
-  const [racks, setRacks] = useState(() => JSON.parse(localStorage.getItem('db_racks')) || initialRacks);
+  const [racks, setRacks] = useState(() => {
+    const saved = localStorage.getItem('db_racks');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.length > 0) {
+          return parsed.map(item => {
+            const initial = initialRacks.find(r => r.id === item.id);
+            return {
+              ...item,
+              mainRack: item.mainRack || (initial ? initial.mainRack : item.id.substring(0, 1)),
+              slot: item.slot || (initial ? initial.slot : item.id.substring(1)),
+              targetSymptom: item.targetSymptom || (initial ? initial.targetSymptom : 'General')
+            };
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    return initialRacks;
+  });
   const [medicineLocations, setMedicineLocations] = useState(() => JSON.parse(localStorage.getItem('db_med_locations')) || initialMedicineLocations);
   
   const [warehouseStock, setWarehouseStock] = useState(() => {

@@ -23,6 +23,10 @@ export function useSupplierController() {
   const [invoiceSupplierId, setInvoiceSupplierId] = useState('');
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceAmount, setInvoiceAmount] = useState('');
+  const [invoiceVehicleNumber, setInvoiceVehicleNumber] = useState('');
+  const [invoiceDeliveredBy, setInvoiceDeliveredBy] = useState('');
+  const [invoiceReceivedBy, setInvoiceReceivedBy] = useState('');
+  const [invoiceContactNumber, setInvoiceContactNumber] = useState('');
   const [invoiceRemarks, setInvoiceRemarks] = useState('');
 
   // New Supplier Payment form state
@@ -75,6 +79,10 @@ export function useSupplierController() {
       date: new Date().toLocaleString(),
       invoiceNumber: invoiceNumber.trim(),
       amount: amt,
+      vehicleNumber: invoiceVehicleNumber.trim() || 'N/A',
+      deliveredBy: invoiceDeliveredBy.trim() || 'N/A',
+      receivedBy: invoiceReceivedBy.trim() || 'N/A',
+      contactNumber: invoiceContactNumber.trim() || 'N/A',
       remarks: invoiceRemarks.trim() || 'N/A',
       status: 'Unpaid'
     };
@@ -97,7 +105,7 @@ export function useSupplierController() {
       supplierId: supId,
       type: 'Invoice',
       amount: amt,
-      remarks: `Logged invoice ${invoiceNumber.trim()}: ${invoiceRemarks.trim() || 'N/A'}`
+      remarks: `Logged invoice ${invoiceNumber.trim()} (Veh: ${invoiceVehicleNumber.trim() || 'N/A'}): ${invoiceRemarks.trim() || 'N/A'}`
     };
     setSupplierLedger([ledgerEntry, ...supplierLedger]);
 
@@ -115,6 +123,10 @@ export function useSupplierController() {
     setInvoiceSupplierId('');
     setInvoiceNumber('');
     setInvoiceAmount('');
+    setInvoiceVehicleNumber('');
+    setInvoiceDeliveredBy('');
+    setInvoiceReceivedBy('');
+    setInvoiceContactNumber('');
     setInvoiceRemarks('');
   };
 
@@ -214,6 +226,14 @@ export function useSupplierController() {
     setInvoiceNumber,
     invoiceAmount,
     setInvoiceAmount,
+    invoiceVehicleNumber,
+    setInvoiceVehicleNumber,
+    invoiceDeliveredBy,
+    setInvoiceDeliveredBy,
+    invoiceReceivedBy,
+    setInvoiceReceivedBy,
+    invoiceContactNumber,
+    setInvoiceContactNumber,
     invoiceRemarks,
     setInvoiceRemarks,
     handleAddInvoice,

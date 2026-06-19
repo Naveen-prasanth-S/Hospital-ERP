@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Database, Truck, Plus, FileText, CreditCard, ClipboardList, Search } from 'lucide-react';
 import { useSupplierController } from './useSupplierController';
 
-export default function SupplierView({ setSchemaModalTable }) {
+export default function SupplierView({ role, setSchemaModalTable }) {
+  const isFinancier = role === 'Admin' || role === 'Pharmacy Manager';
   const {
     suppliers,
     newSupplier,
@@ -17,6 +18,14 @@ export default function SupplierView({ setSchemaModalTable }) {
     setInvoiceNumber,
     invoiceAmount,
     setInvoiceAmount,
+    invoiceVehicleNumber,
+    setInvoiceVehicleNumber,
+    invoiceDeliveredBy,
+    setInvoiceDeliveredBy,
+    invoiceReceivedBy,
+    setInvoiceReceivedBy,
+    invoiceContactNumber,
+    setInvoiceContactNumber,
     invoiceRemarks,
     setInvoiceRemarks,
     handleAddInvoice,
@@ -238,6 +247,9 @@ export default function SupplierView({ setSchemaModalTable }) {
                     <th className="py-2.5">Date & Time</th>
                     <th className="py-2.5">Supplier Company</th>
                     <th className="py-2.5">Invoice Number</th>
+                    <th className="py-2.5">Vehicle &amp; Contact</th>
+                    <th className="py-2.5">Delivered By</th>
+                    <th className="py-2.5">Received By</th>
                     <th className="py-2.5">Remarks / details</th>
                     <th className="py-2.5 text-right font-black">Amount</th>
                   </tr>
@@ -248,13 +260,19 @@ export default function SupplierView({ setSchemaModalTable }) {
                       <td className="py-3 text-slate-400 font-mono text-[10px]">{inv.date}</td>
                       <td className="py-3 font-bold text-slate-700">{getSupplierName(inv.supplierId)}</td>
                       <td className="py-3 font-bold text-slate-600 font-mono">{inv.invoiceNumber}</td>
+                      <td className="py-3 text-slate-600">
+                        <div className="font-bold font-mono">{inv.vehicleNumber || '—'}</div>
+                        <div className="text-[10px] text-slate-400">{inv.contactNumber || '—'}</div>
+                      </td>
+                      <td className="py-3 text-slate-500 font-semibold">{inv.deliveredBy || '—'}</td>
+                      <td className="py-3 text-slate-500 font-semibold">{inv.receivedBy || '—'}</td>
                       <td className="py-3 text-slate-500 font-semibold">{inv.remarks}</td>
-                      <td className="py-3 text-right font-black text-slate-800">₹ {inv.amount.toFixed(2)}</td>
+                      <td className="py-3 text-right font-black text-slate-800 font-sans">₹ {inv.amount.toFixed(2)}</td>
                     </tr>
                   ))}
                   {supplierInvoices.length === 0 && (
                     <tr>
-                      <td colSpan="5" className="py-8 text-center text-slate-400 italic">No supplier invoices logged yet.</td>
+                      <td colSpan="8" className="py-8 text-center text-slate-400 italic">No supplier invoices logged yet.</td>
                     </tr>
                   )}
                 </tbody>
@@ -305,6 +323,52 @@ export default function SupplierView({ setSchemaModalTable }) {
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"
                   required
                 />
+              </div>
+
+              {/* Delivery Logistics details */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Delivery Vehicle No.</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. MH-12-PQ-9988"
+                    value={invoiceVehicleNumber}
+                    onChange={(e) => setInvoiceVehicleNumber(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Delivery Contact No.</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. +91 998877..."
+                    value={invoiceContactNumber}
+                    onChange={(e) => setInvoiceContactNumber(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Delivered By (Given By)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Ramesh Kumar"
+                    value={invoiceDeliveredBy}
+                    onChange={(e) => setInvoiceDeliveredBy(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Received By (Taken By)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Karan Singh"
+                    value={invoiceReceivedBy}
+                    onChange={(e) => setInvoiceReceivedBy(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Invoice Details / Remarks</label>
@@ -378,11 +442,12 @@ export default function SupplierView({ setSchemaModalTable }) {
             </h4>
             <form onSubmit={handleRecordPayment} className="space-y-4">
               <div>
-                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Select Supplier Company</label>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Select Supplier Company {!isFinancier && '🔒'}</label>
                 <select
                   value={paymentSupplierId}
                   onChange={(e) => setPaymentSupplierId(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white cursor-pointer"
+                  disabled={!isFinancier}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                   required
                 >
                   <option value="">-- Choose Supplier --</option>
@@ -392,23 +457,25 @@ export default function SupplierView({ setSchemaModalTable }) {
                 </select>
               </div>
               <div>
-                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Transaction Ref. Number</label>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Transaction Ref. Number {!isFinancier && '🔒'}</label>
                 <input
                   type="text"
                   placeholder="e.g. TXN-829420"
                   value={paymentRefNumber}
                   onChange={(e) => setPaymentRefNumber(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white"
+                  disabled={!isFinancier}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                   required
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Payment Method</label>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Payment Method {!isFinancier && '🔒'}</label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none cursor-pointer"
+                    disabled={!isFinancier}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                   >
                     <option value="Bank Transfer">Bank Transfer</option>
                     <option value="Cash">Cash</option>
@@ -417,32 +484,35 @@ export default function SupplierView({ setSchemaModalTable }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Paid Amount (₹)</label>
+                  <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Paid Amount (₹) {!isFinancier && '🔒'}</label>
                   <input
                     type="number"
                     step="0.01"
                     placeholder="e.g. 2500"
                     value={paymentAmount}
                     onChange={(e) => setPaymentAmount(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"
+                    disabled={!isFinancier}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                     required
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Internal Remarks</label>
+                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Internal Remarks {!isFinancier && '🔒'}</label>
                 <textarea
                   placeholder="Bank details or description..."
                   value={paymentRemarks}
                   onChange={(e) => setPaymentRemarks(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none h-16 resize-none"
+                  disabled={!isFinancier}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none h-16 resize-none disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md cursor-pointer text-center"
+                disabled={!isFinancier}
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold transition shadow-md cursor-pointer text-center"
               >
-                Record Payment & Deduct Balance
+                {isFinancier ? 'Record Payment & Deduct Balance' : 'Record Payment Locked (Admin/Manager Only) 🔒'}
               </button>
             </form>
           </div>
