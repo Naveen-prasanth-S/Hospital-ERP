@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Database, Truck, Plus, FileText, CreditCard, ClipboardList, Search } from 'lucide-react';
+import { Database, Truck, Plus, FileText, CreditCard, ClipboardList, Search, X } from 'lucide-react';
 import { useSupplierController } from './useSupplierController';
+import { SupplierModel } from './SupplierModel';
 
 export default function SupplierView({ role, setSchemaModalTable }) {
   const isFinancier = role === 'Admin' || role === 'Pharmacy Manager';
@@ -51,6 +52,59 @@ export default function SupplierView({ role, setSchemaModalTable }) {
   const [activeTab, setActiveTab] = useState('master');
   const [ledgerFilterSupplierId, setLedgerFilterSupplierId] = useState('');
 
+  const [isSupplierFormOpen, setIsSupplierFormOpen] = useState(false);
+  const [isInvoiceFormOpen, setIsInvoiceFormOpen] = useState(false);
+  const [isPaymentFormOpen, setIsPaymentFormOpen] = useState(false);
+
+  const handleSubmitSupplier = async (e) => {
+    e.preventDefault();
+    const validation = SupplierModel.validate(newSupplier);
+    if (!validation.isValid) {
+      alert(validation.errors.join('\n'));
+      return;
+    }
+    await handleAddSupplier(e);
+    setIsSupplierFormOpen(false);
+  };
+
+  const handleSubmitInvoice = (e) => {
+    e.preventDefault();
+    const amt = parseFloat(invoiceAmount);
+    if (!invoiceSupplierId) {
+      alert('Please select a supplier.');
+      return;
+    }
+    if (!invoiceNumber.trim()) {
+      alert('Please enter an invoice number.');
+      return;
+    }
+    if (isNaN(amt) || amt <= 0) {
+      alert('Please enter a valid amount.');
+      return;
+    }
+    handleAddInvoice(e);
+    setIsInvoiceFormOpen(false);
+  };
+
+  const handleSubmitPayment = (e) => {
+    e.preventDefault();
+    const amt = parseFloat(paymentAmount);
+    if (!paymentSupplierId) {
+      alert('Please select a supplier.');
+      return;
+    }
+    if (!paymentRefNumber.trim()) {
+      alert('Please enter a payment reference number.');
+      return;
+    }
+    if (isNaN(amt) || amt <= 0) {
+      alert('Please enter a valid payment amount.');
+      return;
+    }
+    handleRecordPayment(e);
+    setIsPaymentFormOpen(false);
+  };
+
   // Helper to get supplier name by ID
   const getSupplierName = (id) => {
     return suppliers.find(s => s.id === id)?.name || 'Unknown Supplier';
@@ -58,12 +112,12 @@ export default function SupplierView({ role, setSchemaModalTable }) {
 
   // Filtered ledger based on supplier selection
   const filteredLedger = ledgerFilterSupplierId
-    ? supplierLedger.filter(entry => entry.supplierId === parseInt(ledgerFilterSupplierId))
+    ? supplierLedger.filter(entry => entry.supplierId === ledgerFilterSupplierId)
     : supplierLedger;
 
   return (
     <div className="space-y-6">
-      <div className="text-left flex items-center justify-between">
+      <div className="text-left flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
         <div>
           <h3 className="text-base font-extrabold text-slate-800 uppercase flex items-center gap-2">
             Supplier & Procurement Management
@@ -77,6 +131,36 @@ export default function SupplierView({ role, setSchemaModalTable }) {
           </h3>
           <p className="text-xs text-slate-400 font-medium">Manage medicine suppliers, register supplier invoices, record payments, and view transaction ledgers.</p>
         </div>
+
+        {/* Action Button based on Active Tab */}
+        {activeTab === 'master' && (
+          <button
+            onClick={() => setIsSupplierFormOpen(true)}
+            className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow shadow-blue-500/20 hover:shadow-lg hover:-translate-y-0.5 transform cursor-pointer ml-auto md:ml-0"
+          >
+            <Plus size={14} />
+            Add Supplier Profile
+          </button>
+        )}
+        {activeTab === 'invoices' && (
+          <button
+            onClick={() => setIsInvoiceFormOpen(true)}
+            className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow shadow-blue-500/20 hover:shadow-lg hover:-translate-y-0.5 transform cursor-pointer ml-auto md:ml-0"
+          >
+            <Plus size={14} />
+            Log Supplier Invoice
+          </button>
+        )}
+        {activeTab === 'payments' && (
+          <button
+            onClick={() => setIsPaymentFormOpen(true)}
+            disabled={!isFinancier}
+            className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white rounded-xl text-xs font-bold transition shadow shadow-blue-500/20 hover:shadow-lg hover:-translate-y-0.5 transform cursor-pointer disabled:cursor-not-allowed disabled:transform-none ml-auto md:ml-0"
+          >
+            <Plus size={14} />
+            Record Supplier Payment
+          </button>
+        )}
       </div>
 
       {/* Tabs list */}
@@ -125,9 +209,9 @@ export default function SupplierView({ role, setSchemaModalTable }) {
 
       {/* 1. DISTRIBUTORS MASTER VIEW */}
       {activeTab === 'master' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up">
+        <div className="animate-fade-in-up">
           {/* Supplier List */}
-          <div className="unique-card p-6 lg:col-span-2 text-left space-y-4">
+          <div className="unique-card p-6 text-left space-y-4">
             <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
               <Truck size={15} className="text-blue-600" />
               Our Suppliers & Money Ledger
@@ -168,14 +252,197 @@ export default function SupplierView({ role, setSchemaModalTable }) {
               </table>
             </div>
           </div>
+        </div>
+      )}
 
-          {/* Add Supplier Form */}
-          <div className="unique-form-panel p-6 text-left space-y-4">
-            <h4 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Plus size={15} className="text-blue-600" />
-              Add New Supplier Profile
+      {/* 2. LOG SUPPLIER INVOICES VIEW */}
+      {activeTab === 'invoices' && (
+        <div className="animate-fade-in-up">
+          {/* Supplier Invoices List */}
+          <div className="unique-card p-6 text-left space-y-4">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <FileText size={15} className="text-blue-600" />
+              Supplier Invoices Ledger (`supplier_invoice`)
             </h4>
-            <form onSubmit={handleAddSupplier} className="space-y-4">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
+                    <th className="py-2.5">Date & Time</th>
+                    <th className="py-2.5">Supplier Company</th>
+                    <th className="py-2.5">Invoice Number</th>
+                    <th className="py-2.5">Vehicle &amp; Contact</th>
+                    <th className="py-2.5">Delivered By</th>
+                    <th className="py-2.5">Received By</th>
+                    <th className="py-2.5">Remarks / details</th>
+                    <th className="py-2.5 text-right font-black">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplierInvoices.map(inv => (
+                    <tr key={inv.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                      <td className="py-3 text-slate-400 font-mono text-[10px]">{inv.date}</td>
+                      <td className="py-3 font-bold text-slate-700">{getSupplierName(inv.supplierId)}</td>
+                      <td className="py-3 font-bold text-slate-600 font-mono">{inv.invoiceNumber}</td>
+                      <td className="py-3 text-slate-600">
+                        <div className="font-bold font-mono">{inv.vehicleNumber || '—'}</div>
+                        <div className="text-[10px] text-slate-400">{inv.contactNumber || '—'}</div>
+                      </td>
+                      <td className="py-3 text-slate-500 font-semibold">{inv.deliveredBy || '—'}</td>
+                      <td className="py-3 text-slate-500 font-semibold">{inv.receivedBy || '—'}</td>
+                      <td className="py-3 text-slate-500 font-semibold">{inv.remarks}</td>
+                      <td className="py-3 text-right font-black text-slate-800 font-sans">₹ {inv.amount.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  {supplierInvoices.length === 0 && (
+                    <tr>
+                      <td colSpan="8" className="py-8 text-center text-slate-400 italic">No supplier invoices logged yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. SUPPLIER PAYMENTS HISTORY VIEW */}
+      {activeTab === 'payments' && (
+        <div className="animate-fade-in-up">
+          {/* Supplier Payments List */}
+          <div className="unique-card p-6 text-left space-y-4">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <CreditCard size={15} className="text-blue-600" />
+              Supplier Payments History (`supplier_payment`)
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
+                    <th className="py-2.5">Date & Time</th>
+                    <th className="py-2.5">Supplier Company</th>
+                    <th className="py-2.5">Reference Number</th>
+                    <th className="py-2.5">Payment Method</th>
+                    <th className="py-2.5">Notes</th>
+                    <th className="py-2.5 text-right font-black">Paid Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplierPayments.map(pay => (
+                    <tr key={pay.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                      <td className="py-3 text-slate-400 font-mono text-[10px]">{pay.date}</td>
+                      <td className="py-3 font-bold text-slate-700">{getSupplierName(pay.supplierId)}</td>
+                      <td className="py-3 font-bold text-slate-600 font-mono">{pay.referenceNumber}</td>
+                      <td className="py-3 text-center text-slate-500 font-bold">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-[9px] border border-slate-200 text-slate-600">{pay.method}</span>
+                      </td>
+                      <td className="py-3 text-slate-500 font-semibold">{pay.remarks}</td>
+                      <td className="py-3 text-right font-black text-green-600">₹ {pay.amount.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  {supplierPayments.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="py-8 text-center text-slate-400 italic">No supplier payments transacted yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. SUPPLIER LEDGER STATEMENT VIEW */}
+      {activeTab === 'ledger' && (
+        <div className="unique-card p-6 text-left space-y-4 animate-fade-in-up">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <ClipboardList size={15} className="text-blue-600" />
+              Distributor Transaction Ledger (`supplier_ledger`)
+            </h4>
+            
+            {/* Filter Ledger by Supplier */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-slate-400 uppercase">Filter Supplier:</span>
+              <select
+                value={ledgerFilterSupplierId}
+                onChange={(e) => setLedgerFilterSupplierId(e.target.value)}
+                className="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none cursor-pointer w-48 font-bold text-slate-700"
+              >
+                <option value="">-- All Distributors --</option>
+                {suppliers.map(s => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50 text-slate-400 uppercase font-bold text-[9px] border-b border-slate-200/50">
+                  <th className="py-2.5 px-3">Date & Time</th>
+                  <th className="py-2.5 px-3">Supplier Name</th>
+                  <th className="py-2.5 px-3 text-center">Type</th>
+                  <th className="py-2.5 px-3">Transaction details</th>
+                  <th className="py-2.5 px-3 text-right">Debit (Owed)</th>
+                  <th className="py-2.5 px-3 text-right">Credit (Paid)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredLedger.map((entry) => (
+                  <tr key={entry.id} className="border-b border-slate-100 hover:bg-slate-50/50 font-mono text-[10.5px]">
+                    <td className="py-2.5 px-3 text-slate-400 font-semibold">{entry.date}</td>
+                    <td className="py-2.5 px-3 font-bold text-slate-700 font-sans">{getSupplierName(entry.supplierId)}</td>
+                    <td className="py-2.5 px-3 text-center">
+                      <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border ${
+                        entry.type === 'Invoice'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200/50'
+                          : 'bg-blue-50 text-blue-700 border-blue-200/50'
+                      }`}>
+                        {entry.type}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-500 font-sans font-semibold">{entry.remarks}</td>
+                    <td className="py-2.5 px-3 text-right font-black text-red-500">
+                      {entry.type === 'Invoice' ? `₹ ${entry.amount.toFixed(2)}` : '-'}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-black text-green-600">
+                      {entry.type === 'Payment' ? `₹ ${entry.amount.toFixed(2)}` : '-'}
+                    </td>
+                  </tr>
+                ))}
+                {filteredLedger.length === 0 && (
+                  <tr>
+                    <td colSpan="6" className="py-8 text-center text-slate-400 italic">No ledger transactions found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* --- Modals --- */}
+
+      {/* 1. Add Supplier Form Modal */}
+      {isSupplierFormOpen && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl border border-slate-100 shadow-2xl p-6 w-full max-w-md text-left relative overflow-hidden transition-all transform duration-300 animate-in fade-in zoom-in-95">
+            <h4 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+              <span className="flex items-center gap-2">
+                <Plus size={15} className="text-blue-600" />
+                Add New Supplier Profile
+              </span>
+              <button 
+                onClick={() => setIsSupplierFormOpen(false)} 
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition cursor-pointer" 
+                title="Close"
+              >
+                <X size={14} />
+              </button>
+            </h4>
+            <form onSubmit={handleSubmitSupplier} className="space-y-4">
               <div>
                 <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Supplier Company Name</label>
                 <input
@@ -231,62 +498,24 @@ export default function SupplierView({ role, setSchemaModalTable }) {
         </div>
       )}
 
-      {/* 2. LOG SUPPLIER INVOICES VIEW */}
-      {activeTab === 'invoices' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up">
-          {/* Supplier Invoices List */}
-          <div className="unique-card p-6 lg:col-span-2 text-left space-y-4">
-            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <FileText size={15} className="text-blue-600" />
-              Supplier Invoices Ledger (`supplier_invoice`)
+      {/* 2. Log Invoice Form Modal */}
+      {isInvoiceFormOpen && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl border border-slate-100 shadow-2xl p-6 w-full max-w-lg text-left relative overflow-hidden transition-all transform duration-300 animate-in fade-in zoom-in-95">
+            <h4 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+              <span className="flex items-center gap-2">
+                <Plus size={15} className="text-blue-600" />
+                Register Supplier Invoice
+              </span>
+              <button 
+                onClick={() => setIsInvoiceFormOpen(false)} 
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition cursor-pointer" 
+                title="Close"
+              >
+                <X size={14} />
+              </button>
             </h4>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
-                    <th className="py-2.5">Date & Time</th>
-                    <th className="py-2.5">Supplier Company</th>
-                    <th className="py-2.5">Invoice Number</th>
-                    <th className="py-2.5">Vehicle &amp; Contact</th>
-                    <th className="py-2.5">Delivered By</th>
-                    <th className="py-2.5">Received By</th>
-                    <th className="py-2.5">Remarks / details</th>
-                    <th className="py-2.5 text-right font-black">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {supplierInvoices.map(inv => (
-                    <tr key={inv.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                      <td className="py-3 text-slate-400 font-mono text-[10px]">{inv.date}</td>
-                      <td className="py-3 font-bold text-slate-700">{getSupplierName(inv.supplierId)}</td>
-                      <td className="py-3 font-bold text-slate-600 font-mono">{inv.invoiceNumber}</td>
-                      <td className="py-3 text-slate-600">
-                        <div className="font-bold font-mono">{inv.vehicleNumber || '—'}</div>
-                        <div className="text-[10px] text-slate-400">{inv.contactNumber || '—'}</div>
-                      </td>
-                      <td className="py-3 text-slate-500 font-semibold">{inv.deliveredBy || '—'}</td>
-                      <td className="py-3 text-slate-500 font-semibold">{inv.receivedBy || '—'}</td>
-                      <td className="py-3 text-slate-500 font-semibold">{inv.remarks}</td>
-                      <td className="py-3 text-right font-black text-slate-800 font-sans">₹ {inv.amount.toFixed(2)}</td>
-                    </tr>
-                  ))}
-                  {supplierInvoices.length === 0 && (
-                    <tr>
-                      <td colSpan="8" className="py-8 text-center text-slate-400 italic">No supplier invoices logged yet.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Log Invoice Form */}
-          <div className="unique-form-panel p-6 text-left space-y-4">
-            <h4 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Plus size={15} className="text-blue-600" />
-              Register Supplier Invoice
-            </h4>
-            <form onSubmit={handleAddInvoice} className="space-y-4">
+            <form onSubmit={handleSubmitInvoice} className="space-y-4">
               <div>
                 <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Select Supplier Company</label>
                 <select
@@ -390,57 +619,24 @@ export default function SupplierView({ role, setSchemaModalTable }) {
         </div>
       )}
 
-      {/* 3. SUPPLIER PAYMENTS HISTORY VIEW */}
-      {activeTab === 'payments' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up">
-          {/* Supplier Payments List */}
-          <div className="unique-card p-6 lg:col-span-2 text-left space-y-4">
-            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <CreditCard size={15} className="text-blue-600" />
-              Supplier Payments History (`supplier_payment`)
+      {/* 3. Record Payment Form Modal */}
+      {isPaymentFormOpen && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl border border-slate-100 shadow-2xl p-6 w-full max-w-md text-left relative overflow-hidden transition-all transform duration-300 animate-in fade-in zoom-in-95">
+            <h4 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+              <span className="flex items-center gap-2">
+                <Plus size={15} className="text-blue-600" />
+                Record Supplier Payment
+              </span>
+              <button 
+                onClick={() => setIsPaymentFormOpen(false)} 
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition cursor-pointer" 
+                title="Close"
+              >
+                <X size={14} />
+              </button>
             </h4>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-100 text-slate-400 uppercase font-bold text-[10px]">
-                    <th className="py-2.5">Date & Time</th>
-                    <th className="py-2.5">Supplier Company</th>
-                    <th className="py-2.5">Reference Number</th>
-                    <th className="py-2.5">Payment Method</th>
-                    <th className="py-2.5">Notes</th>
-                    <th className="py-2.5 text-right font-black">Paid Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {supplierPayments.map(pay => (
-                    <tr key={pay.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                      <td className="py-3 text-slate-400 font-mono text-[10px]">{pay.date}</td>
-                      <td className="py-3 font-bold text-slate-700">{getSupplierName(pay.supplierId)}</td>
-                      <td className="py-3 font-bold text-slate-600 font-mono">{pay.referenceNumber}</td>
-                      <td className="py-3 text-center text-slate-500 font-bold">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-[9px] border border-slate-200 text-slate-600">{pay.method}</span>
-                      </td>
-                      <td className="py-3 text-slate-500 font-semibold">{pay.remarks}</td>
-                      <td className="py-3 text-right font-black text-green-600">₹ {pay.amount.toFixed(2)}</td>
-                    </tr>
-                  ))}
-                  {supplierPayments.length === 0 && (
-                    <tr>
-                      <td colSpan="6" className="py-8 text-center text-slate-400 italic">No supplier payments transacted yet.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Record Payment Form */}
-          <div className="unique-form-panel p-6 text-left space-y-4">
-            <h4 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Plus size={15} className="text-blue-600" />
-              Record Supplier Payment
-            </h4>
-            <form onSubmit={handleRecordPayment} className="space-y-4">
+            <form onSubmit={handleSubmitPayment} className="space-y-4">
               <div>
                 <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Select Supplier Company {!isFinancier && '🔒'}</label>
                 <select
@@ -515,77 +711,6 @@ export default function SupplierView({ role, setSchemaModalTable }) {
                 {isFinancier ? 'Record Payment & Deduct Balance' : 'Record Payment Locked (Admin/Manager Only) 🔒'}
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* 4. SUPPLIER LEDGER STATEMENT VIEW */}
-      {activeTab === 'ledger' && (
-        <div className="unique-card p-6 text-left space-y-4 animate-fade-in-up">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <ClipboardList size={15} className="text-blue-600" />
-              Distributor Transaction Ledger (`supplier_ledger`)
-            </h4>
-            
-            {/* Filter Ledger by Supplier */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">Filter Supplier:</span>
-              <select
-                value={ledgerFilterSupplierId}
-                onChange={(e) => setLedgerFilterSupplierId(e.target.value)}
-                className="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none cursor-pointer w-48 font-bold text-slate-700"
-              >
-                <option value="">-- All Distributors --</option>
-                {suppliers.map(s => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 text-slate-400 uppercase font-bold text-[9px] border-b border-slate-200/50">
-                  <th className="py-2.5 px-3">Date & Time</th>
-                  <th className="py-2.5 px-3">Supplier Name</th>
-                  <th className="py-2.5 px-3 text-center">Type</th>
-                  <th className="py-2.5 px-3">Transaction details</th>
-                  <th className="py-2.5 px-3 text-right">Debit (Owed)</th>
-                  <th className="py-2.5 px-3 text-right">Credit (Paid)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredLedger.map((entry) => (
-                  <tr key={entry.id} className="border-b border-slate-100 hover:bg-slate-50/50 font-mono text-[10.5px]">
-                    <td className="py-2.5 px-3 text-slate-400 font-semibold">{entry.date}</td>
-                    <td className="py-2.5 px-3 font-bold text-slate-700 font-sans">{getSupplierName(entry.supplierId)}</td>
-                    <td className="py-2.5 px-3 text-center">
-                      <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border ${
-                        entry.type === 'Invoice'
-                          ? 'bg-amber-50 text-amber-700 border-amber-200/50'
-                          : 'bg-blue-50 text-blue-700 border-blue-200/50'
-                      }`}>
-                        {entry.type}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-500 font-sans font-semibold">{entry.remarks}</td>
-                    <td className="py-2.5 px-3 text-right font-black text-red-500">
-                      {entry.type === 'Invoice' ? `₹ ${entry.amount.toFixed(2)}` : '-'}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-black text-green-600">
-                      {entry.type === 'Payment' ? `₹ ${entry.amount.toFixed(2)}` : '-'}
-                    </td>
-                  </tr>
-                ))}
-                {filteredLedger.length === 0 && (
-                  <tr>
-                    <td colSpan="6" className="py-8 text-center text-slate-400 italic">No ledger transactions found.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
           </div>
         </div>
       )}

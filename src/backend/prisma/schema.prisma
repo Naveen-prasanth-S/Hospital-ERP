@@ -6,6 +6,11 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTH & USERS
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Role {
   id          String   @id @default(uuid())
   name        String   @unique
@@ -25,16 +30,88 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   role      Role     @relation(fields: [roleId], references: [id])
+  auditLogs AuditLog[]
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// MASTER DATA
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Category {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          String     @id @default(uuid())
+  name        String     @unique
   description String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  medicines   Medicine[]
 }
+
+model Manufacturer {
+  id           String     @id @default(uuid())
+  name         String
+  country      String?
+  contactEmail String?
+  phone        String?
+  isActive     Boolean    @default(true)
+  isDeleted    Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  medicines    Medicine[]
+
+  @@map("manufacturers")
+}
+
+model Medicine {
+  id                  String    @id @default(uuid())
+  medicineName        String
+  genericName         String?
+  brandName           String?
+  skuCode             String    @unique
+
+  categoryId          String?
+  category            Category?     @relation(fields: [categoryId], references: [id])
+
+  supplierId          String?
+  supplier            Supplier?     @relation(fields: [supplierId], references: [id])
+
+  manufacturerId      String?
+  manufacturer        Manufacturer? @relation(fields: [manufacturerId], references: [id])
+
+  companyName         String?
+  pricePerPiece       Decimal   @default(0) @db.Decimal(10, 2)
+  stockQuantity       Int       @default(0)
+  reorderLevel        Int       @default(10)
+  shelfLocation       String?
+  storageType         String?   @default("Normal")   // Normal | Cold | Controlled
+  taxPercentage       Decimal?  @default(0) @db.Decimal(5, 2)
+  requiresDoctorSlip  Boolean   @default(false)
+
+  isActive            Boolean   @default(true)
+  isDeleted           Boolean   @default(false)
+  createdBy           String?
+  updatedBy           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  batches             MedicineBatch[]
+  inventoryLogs       InventoryLog[]
+  outletStocks        OutletStock[]
+  warehouseStocks     WarehouseStock[]
+  medicineLocations   MedicineLocation[]
+  purchaseRequestItems PurchaseRequestItem[]
+  purchaseOrderItems  PurchaseOrderItem[]
+  dispensingLogs      DispensingLog[]
+  billItems           BillItem[]
+  patientReturnItems  PatientReturnItem[]
+  supplierReturnItems SupplierReturnItem[]
+
+  @@map("medicines")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUPPLIERS
+// ─────────────────────────────────────────────────────────────────────────────
 
 model Supplier {
   id                   String    @id @default(uuid())
@@ -52,8 +129,7 @@ model Supplier {
   addressPincode       String?
 
   gstNumber            String?   @unique
-  gstType              String?   @default("Regular")   // Regular | Composition | Unregistered
-
+  gstType              String?   @default("Regular")
   drugLicenseNo        String?   @unique
   drugLicenseExpiry    DateTime?
 
@@ -68,4 +144,592 @@ model Supplier {
   updatedBy            String?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
+
+  medicines            Medicine[]
+  purchaseOrders       PurchaseOrder[]
+  supplierInvoices     SupplierInvoice[]
+  supplierPayments     SupplierPayment[]
+  supplierLedger       SupplierLedger[]
+  supplierReturns      SupplierReturn[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STORAGE: RACKS & WAREHOUSE
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Rack {
+  id           String        @id // e.g. "RACK-A", "RACK-B"
+  name         String
+  code         String        @unique
+  type         String?
+  category     String?
+  capacity     Int           @default(500)
+  location     String?
+  description  String?
+  status       String        @default("Active")
+  isDeleted    Boolean       @default(false)
+  createdBy    String?
+  createdDate  String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  compartments Compartment[]
+
+  @@map("racks")
+}
+
+model Compartment {
+  id                String             @id // e.g. "COMP-A1"
+  rackId            String
+  rack              Rack               @relation(fields: [rackId], references: [id])
+  name              String
+  category          String?
+  suitableType      String?
+  maxCapacity       Int                @default(100)
+  description       String?
+  status            String             @default("Active")
+  isDeleted         Boolean            @default(false)
+  createdBy         String?
+  createdDate       String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  medicineLocations MedicineLocation[]
+
+  @@map("compartments")
+}
+
+model MedicineLocation {
+  id            Int         @id @default(autoincrement())
+  medicineId    String
+  medicine      Medicine    @relation(fields: [medicineId], references: [id])
+  compartmentId String
+  compartment   Compartment @relation(fields: [compartmentId], references: [id])
+  batchNumber   String?
+  qty           Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@map("medicine_locations")
+}
+
+model Warehouse {
+  id          String           @id @default(uuid())
+  name        String
+  locationBin String?
+  capacity    Int              @default(1000)
+  isActive    Boolean          @default(true)
+  isDeleted   Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  stocks      WarehouseStock[]
+
+  @@map("warehouses")
+}
+
+model WarehouseStock {
+  id          Int       @id @default(autoincrement())
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  medicineId  String
+  medicine    Medicine  @relation(fields: [medicineId], references: [id])
+  qty         Int       @default(0)
+  locationBin String?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([warehouseId, medicineId])
+  @@map("warehouse_stocks")
+}
+
+model StockTransfer {
+  id              String   @id @default(uuid())
+  medicineId      String
+  medicineName    String?
+  fromLocation    String?
+  toRack          String?
+  qty             Int
+  transferredBy   String?
+  remarks         String?
+  createdAt       DateTime @default(now())
+
+  @@map("stock_transfers")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MULTI-OUTLET
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Outlet {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  address     String?
+  type        String?       @default("Branch")
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  stocks      OutletStock[]
+
+  @@map("outlets")
+}
+
+model OutletStock {
+  id         Int      @id @default(autoincrement())
+  outletId   String
+  outlet     Outlet   @relation(fields: [outletId], references: [id])
+  medicineId String
+  medicine   Medicine @relation(fields: [medicineId], references: [id])
+  stock      Int      @default(0)
+  rack       String?
+  updatedAt  DateTime @updatedAt
+
+  @@unique([outletId, medicineId])
+  @@map("outlet_stocks")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INVENTORY
+// ─────────────────────────────────────────────────────────────────────────────
+
+model MedicineBatch {
+  id           Int       @id @default(autoincrement())
+  medicineId   String
+  medicine     Medicine  @relation(fields: [medicineId], references: [id])
+  batchNumber  String    @unique
+  expiryDate   DateTime
+  stockQty     Int       @default(0)
+  status       String    @default("Active")   // Active | Expired | Blocked
+  isDeleted    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  dispensingLogs  DispensingLog[]
+  expiryAlerts    ExpiryAlert[]
+
+  @@map("medicine_batches")
+}
+
+model InventoryLog {
+  id           Int       @id @default(autoincrement())
+  medicineId   String?
+  medicine     Medicine? @relation(fields: [medicineId], references: [id])
+  medicineName String?
+  type         String    // Stock In | Stock Out | Adjustment
+  qty          Int
+  user         String?
+  remarks      String?
+  createdAt    DateTime  @default(now())
+
+  @@map("inventory_logs")
+}
+
+model ExpiryAlert {
+  id          String        @id @default(uuid())
+  batchId     Int
+  batch       MedicineBatch @relation(fields: [batchId], references: [id])
+  medicineId  String
+  medicineName String?
+  expiryDate  DateTime
+  daysLeft    Int
+  alertTier   String        // Critical | Warning | Info
+  action      String        @default("Active")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("expiry_alerts")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PROCUREMENT
+// ─────────────────────────────────────────────────────────────────────────────
+
+model PurchaseRequest {
+  id           String   @id @default(uuid())
+  requestDate  DateTime @default(now())
+  priority     String   @default("Normal")  // Urgent | High | Normal
+  status       String   @default("Pending") // Draft | Pending | Approved | Rejected
+  requestedBy  String?
+  remarks      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items        PurchaseRequestItem[]
+
+  @@map("purchase_requests")
+}
+
+model PurchaseRequestItem {
+  id                Int             @id @default(autoincrement())
+  purchaseRequestId String
+  purchaseRequest   PurchaseRequest @relation(fields: [purchaseRequestId], references: [id])
+  medicineId        String
+  medicine          Medicine        @relation(fields: [medicineId], references: [id])
+  medicineName      String?
+  requestedQty      Int
+
+  @@map("purchase_request_items")
+}
+
+model PurchaseOrder {
+  id          String    @id @default(uuid())
+  supplierId  String?
+  supplier    Supplier? @relation(fields: [supplierId], references: [id])
+  prId        String?
+  orderDate   DateTime  @default(now())
+  total       Decimal   @default(0) @db.Decimal(10, 2)
+  status      String    @default("Pending Approval")
+  createdBy   String?
+  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime  @default(now())
+
+  items        PurchaseOrderItem[]
+  goodsReceipts GoodsReceipt[]
+
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id              Int           @id @default(autoincrement())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  medicineId      String
+  medicine        Medicine      @relation(fields: [medicineId], references: [id])
+  medicineName    String?
+  qty             Int
+  unitPrice       Decimal       @db.Decimal(10, 2)
+  total           Decimal       @db.Decimal(10, 2)
+
+  @@map("purchase_order_items")
+}
+
+model GoodsReceipt {
+  id             String        @id @default(uuid())
+  poId           String?
+  purchaseOrder  PurchaseOrder? @relation(fields: [poId], references: [id])
+  supplierId     String?
+  supplierName   String?
+  receivedDate   DateTime      @default(now())
+  receivedBy     String?
+  status         String        @default("Completed")
+  createdAt      DateTime      @default(now())
+
+  items          GoodsReceiptItem[]
+
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptItem {
+  id              Int          @id @default(autoincrement())
+  goodsReceiptId  String
+  goodsReceipt    GoodsReceipt @relation(fields: [goodsReceiptId], references: [id])
+  medicineId      String?
+  medicineName    String?
+  batchNumber     String?
+  expiryDate      DateTime?
+  receivedQty     Int
+  unitPrice       Decimal      @db.Decimal(10, 2)
+
+  @@map("goods_receipt_items")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRESCRIPTIONS & DISPENSING
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Prescription {
+  id           String   @id @default(uuid())
+  patientName  String
+  doctorName   String?
+  department   String?
+  date         DateTime @default(now())
+  status       String   @default("Pending")  // Pending | Dispensed | Cancelled
+  entryMode    String?  @default("System")
+  isDeleted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items        PrescriptionItem[]
+  dispensingLogs DispensingLog[]
+
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id             Int          @id @default(autoincrement())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id])
+  medicineName   String
+  qty            Int
+  dosage         String?
+  note           String?
+
+  @@map("prescription_items")
+}
+
+model DispensingLog {
+  id             Int           @id @default(autoincrement())
+  prescriptionId String?
+  prescription   Prescription? @relation(fields: [prescriptionId], references: [id])
+  medicineId     String?
+  medicine       Medicine?     @relation(fields: [medicineId], references: [id])
+  medicineName   String?
+  batchId        Int?
+  batch          MedicineBatch? @relation(fields: [batchId], references: [id])
+  batchNumber    String?
+  qty            Int
+  dispensedBy    String?
+  fefoApplied    Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+
+  @@map("dispensing_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BILLING & PAYMENTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Customer {
+  id                 Int      @id @default(autoincrement())
+  name               String
+  email              String?
+  phone              String?
+  loyaltyPoints      Int      @default(0)
+  outstandingBalance Decimal  @default(0) @db.Decimal(10, 2)
+  isDeleted          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  bills              Bill[]
+
+  @@map("customers")
+}
+
+model Bill {
+  id             String   @id @default(uuid())
+  customerId     Int?
+  customer       Customer? @relation(fields: [customerId], references: [id])
+  patientName    String?
+  subtotal       Decimal  @default(0) @db.Decimal(10, 2)
+  discount       Decimal  @default(0) @db.Decimal(10, 2)
+  gstTax         Decimal  @default(0) @db.Decimal(10, 2)
+  grandTotal     Decimal  @default(0) @db.Decimal(10, 2)
+  paymentStatus  String   @default("Unpaid")  // Paid | Unpaid | Credit
+  paymentMethod  String?
+  isDeleted      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items          BillItem[]
+  transactions   PaymentTransaction[]
+  patientReturns PatientReturn[]
+
+  @@map("bills")
+}
+
+model BillItem {
+  id         Int      @id @default(autoincrement())
+  billId     String
+  bill       Bill     @relation(fields: [billId], references: [id])
+  medicineId String?
+  medicine   Medicine? @relation(fields: [medicineId], references: [id])
+  name       String
+  qty        Int
+  price      Decimal  @db.Decimal(10, 2)
+  gstRate    Decimal  @default(0) @db.Decimal(5, 2)
+  total      Decimal  @db.Decimal(10, 2)
+
+  @@map("bill_items")
+}
+
+model PaymentTransaction {
+  id              Int      @id @default(autoincrement())
+  billId          String
+  bill            Bill     @relation(fields: [billId], references: [id])
+  cashPaid        Decimal  @default(0) @db.Decimal(10, 2)
+  upiPaid         Decimal  @default(0) @db.Decimal(10, 2)
+  cardPaid        Decimal  @default(0) @db.Decimal(10, 2)
+  insuranceClaim  Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+
+  @@map("payment_transactions")
+}
+
+model CashRegister {
+  id              Int      @id @default(autoincrement())
+  openedBy        String?
+  openingBalance  Decimal  @default(0) @db.Decimal(10, 2)
+  closingBalance  Decimal? @db.Decimal(10, 2)
+  status          String   @default("Open")  // Open | Closed
+  cashSales       Decimal  @default(0) @db.Decimal(10, 2)
+  upiSales        Decimal  @default(0) @db.Decimal(10, 2)
+  cardSales       Decimal  @default(0) @db.Decimal(10, 2)
+  totalSales      Decimal  @default(0) @db.Decimal(10, 2)
+  notes           String?
+  date            DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("cash_registers")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RETURNS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model PatientReturn {
+  id            Int      @id @default(autoincrement())
+  billId        String?
+  bill          Bill?    @relation(fields: [billId], references: [id])
+  patientName   String?
+  refundAmount  Decimal  @default(0) @db.Decimal(10, 2)
+  reason        String?
+  processedBy   String?
+  createdAt     DateTime @default(now())
+
+  items         PatientReturnItem[]
+
+  @@map("patient_returns")
+}
+
+model PatientReturnItem {
+  id              Int           @id @default(autoincrement())
+  patientReturnId Int
+  patientReturn   PatientReturn @relation(fields: [patientReturnId], references: [id])
+  medicineId      String?
+  medicine        Medicine?     @relation(fields: [medicineId], references: [id])
+  medicineName    String?
+  qty             Int
+
+  @@map("patient_return_items")
+}
+
+model SupplierReturn {
+  id           Int      @id @default(autoincrement())
+  supplierId   String?
+  supplier     Supplier? @relation(fields: [supplierId], references: [id])
+  supplierName String?
+  creditAmount Decimal  @default(0) @db.Decimal(10, 2)
+  reason       String?
+  status       String   @default("Pending")  // Pending | Accepted | Rejected
+  processedBy  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items        SupplierReturnItem[]
+
+  @@map("supplier_returns")
+}
+
+model SupplierReturnItem {
+  id               Int            @id @default(autoincrement())
+  supplierReturnId Int
+  supplierReturn   SupplierReturn @relation(fields: [supplierReturnId], references: [id])
+  medicineId       String?
+  medicine         Medicine?      @relation(fields: [medicineId], references: [id])
+  medicineName     String?
+  qty              Int
+
+  @@map("supplier_return_items")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUPPLIER FINANCE
+// ─────────────────────────────────────────────────────────────────────────────
+
+model SupplierInvoice {
+  id            String    @id @default(uuid())
+  supplierId    String?
+  supplier      Supplier? @relation(fields: [supplierId], references: [id])
+  invoiceNumber String
+  amount        Decimal   @db.Decimal(10, 2)
+  date          DateTime  @default(now())
+  remarks       String?
+  status        String    @default("Unpaid")  // Paid | Unpaid
+
+  // Logistics details
+  vehicleNumber String?
+  deliveredBy   String?
+  receivedBy    String?
+  contactNumber String?
+
+  @@map("supplier_invoices")
+}
+
+model SupplierPayment {
+  id              String    @id @default(uuid())
+  supplierId      String?
+  supplier        Supplier? @relation(fields: [supplierId], references: [id])
+  referenceNumber String?
+  amount          Decimal   @db.Decimal(10, 2)
+  method          String?   // Bank Transfer | UPI | Cash | Cheque
+  date            DateTime  @default(now())
+  remarks         String?
+
+  @@map("supplier_payments")
+}
+
+model SupplierLedger {
+  id         String    @id @default(uuid())
+  supplierId String?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  type       String    // Invoice | Payment
+  amount     Decimal   @db.Decimal(10, 2)
+  date       DateTime  @default(now())
+  remarks    String?
+
+  @@map("supplier_ledger")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NOTIFICATIONS & ALERTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  type      String   // info | warning | danger | success
+  message   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COLD STORAGE
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ColdStorageLog {
+  id          Int      @id @default(autoincrement())
+  temperature Decimal  @db.Decimal(5, 2)
+  status      String   @default("Normal")  // Normal | Warning | Alert
+  notes       String?
+  recordedAt  DateTime @default(now())
+
+  @@map("cold_storage_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADMINISTRATION
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  userName  String?
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+model Expense {
+  id        Int      @id @default(autoincrement())
+  category  String
+  amount    Decimal  @db.Decimal(10, 2)
+  remarks   String?
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("expenses")
 }

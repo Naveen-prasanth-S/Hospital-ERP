@@ -1,0 +1,20 @@
+TIMESTAMP: 2026-06-19T15:39:08.623Z
+ERROR: Command failed: npx prisma generate && npx prisma db push
+Loaded Prisma config from prisma.config.js.
+
+Prisma config detected, skipping environment variable loading.
+Error: 
+EPERM: operation not permitted, rename 'D:\MY PROJECTS\HOSPITAL ERP SYSTEM\Hospital-ERP-System\src\backend\node_modules\.prisma\client\query_engine-windows.dll.node.tmp32880' -> 'D:\MY PROJECTS\HOSPITAL ERP SYSTEM\Hospital-ERP-System\src\backend\node_modules\.prisma\client\query_engine-windows.dll.node'
+
+
+
+STDERR: Loaded Prisma config from prisma.config.js.
+
+Prisma config detected, skipping environment variable loading.
+Error: 
+EPERM: operation not permitted, rename 'D:\MY PROJECTS\HOSPITAL ERP SYSTEM\Hospital-ERP-System\src\backend\node_modules\.prisma\client\query_engine-windows.dll.node.tmp32880' -> 'D:\MY PROJECTS\HOSPITAL ERP SYSTEM\Hospital-ERP-System\src\backend\node_modules\.prisma\client\query_engine-windows.dll.node'
+
+
+
+STDOUT: Prisma schema loaded from prisma\schema.prisma
+

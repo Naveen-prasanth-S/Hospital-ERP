@@ -1,7 +1,8 @@
 import React from 'react';
 import { 
   Layers, Plus, ArrowRightLeft, Clock, ShieldCheck, 
-  AlertCircle, ArrowLeft, Archive, Database, Info, PackageSearch, X
+  AlertCircle, ArrowLeft, Archive, Database, Info, PackageSearch, X,
+  ArrowRight
 } from 'lucide-react';
 import { useRackController } from './useRackController';
 
@@ -75,76 +76,197 @@ export default function RackView({ role, setSchemaModalTable }) {
           {/* 1. Dashboard summary cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Main Racks</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{dashboardStats.totalRacks}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Physical units</span>
+            <div 
+              onClick={() => setViewState('dashboard')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to view racks dashboard"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Main Racks</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{dashboardStats.totalRacks}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Physical units</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Sub-Racks</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{dashboardStats.totalComps}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Shelves partitions</span>
+            <div 
+              onClick={() => {
+                if (racks.length > 0) {
+                  setSelectedRackId(racks[0].id);
+                  setViewState('rack-detail');
+                  const compList = compartments.filter(c => c.rackId === racks[0].id);
+                  if (compList.length > 0) setSelectedCompId(compList[0].id);
+                }
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to view shelves partitions"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Sub-Racks</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{dashboardStats.totalComps}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Shelves partitions</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-indigo-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Sub-Racks</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-red-600">{dashboardStats.fullComps}</span>
-                <span className="text-[9px] text-slate-400 font-bold">At max limit</span>
+            <div 
+              onClick={() => {
+                const fullComp = compartments.find(c => {
+                  const usage = getCompartmentUsage(c.id);
+                  return usage >= c.capacity;
+                });
+                if (fullComp) {
+                  setSelectedRackId(fullComp.rackId);
+                  setViewState('rack-detail');
+                  setSelectedCompId(fullComp.id);
+                } else if (racks.length > 0) {
+                  setSelectedRackId(racks[0].id);
+                  setViewState('rack-detail');
+                }
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to view full sub-racks"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Sub-Racks</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-red-600">{dashboardStats.fullComps}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">At max limit</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-red-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Available Sub-Racks</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-blue-600">{dashboardStats.availComps}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Active partitions</span>
+            <div 
+              onClick={() => {
+                const availComp = compartments.find(c => {
+                  const usage = getCompartmentUsage(c.id);
+                  return usage < c.capacity;
+                });
+                if (availComp) {
+                  setSelectedRackId(availComp.rackId);
+                  setViewState('rack-detail');
+                  setSelectedCompId(availComp.id);
+                } else if (racks.length > 0) {
+                  setSelectedRackId(racks[0].id);
+                  setViewState('rack-detail');
+                }
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to view active partitions"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Available Sub-Racks</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-blue-600">{dashboardStats.availComps}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Active partitions</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Warehouse Stock</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-blue-700">{dashboardStats.whStock}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Bulk Units</span>
+            <div 
+              onClick={() => setActiveModal('req-stock')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to request stock from warehouse"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Warehouse Stock</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-blue-700">{dashboardStats.whStock}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Bulk Units</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rack to Rack Transfers</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{dashboardStats.r2rTransfersCount}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Relocations</span>
+            <div 
+              onClick={() => {
+                setFilterType('Rack to Rack');
+                setViewState('history');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check rack relocations"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rack to Rack Transfers</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{dashboardStats.r2rTransfersCount}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Relocations</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-indigo-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rack to Warehouse Transfers</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{dashboardStats.r2wTransfersCount}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Overflows</span>
+            <div 
+              onClick={() => {
+                setFilterType('Rack to Warehouse');
+                setViewState('history');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check overflows"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rack to Warehouse Transfers</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{dashboardStats.r2wTransfersCount}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Overflows</span>
+                </div>
+              </div>
+              <div className="w-1.5 h-6 bg-indigo-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-500 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Required Restocks</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-red-600">
-                  {storedMedicines.filter(m => m.quantity === 0).length}
-                </span>
-                <span className="text-[8px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold uppercase">Out of stock</span>
+            <div 
+              onClick={() => setActiveModal('restock-details')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-red-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check out of stock items"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Required Restocks</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-red-600">
+                    {storedMedicines.filter(m => m.quantity === 0).length}
+                  </span>
+                  <span className="text-[8px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold uppercase">Out of stock</span>
+                </div>
               </div>
-              <button 
-                onClick={() => setActiveModal('restock-details')}
-                className="text-[10px] font-black text-blue-600 hover:text-blue-800 uppercase tracking-wider text-left mt-2 block w-full hover:underline focus:outline-none cursor-pointer"
-              >
-                More Details &rarr;
-              </button>
+              <div className="w-1.5 h-6 bg-red-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-red-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
           </div>

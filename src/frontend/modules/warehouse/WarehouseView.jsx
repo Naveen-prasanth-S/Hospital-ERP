@@ -10,13 +10,13 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
   // ── SECURITY ACCESS CHECK ──
   if (role !== 'Admin') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] bg-white rounded-3xl border border-emerald-100 p-12 shadow-sm text-center">
-        <div className="h-20 w-20 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mb-6 animate-pulse">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] bg-white rounded-3xl border border-blue-100 p-12 shadow-sm text-center">
+        <div className="h-20 w-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-6 animate-pulse">
           <Lock size={40} />
         </div>
         <h3 className="text-xl font-black text-slate-800 tracking-tight">Admin Access Only</h3>
         <p className="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">
-          The Enterprise Warehouse Management module is locked. Switch your active role to <strong className="text-emerald-700">Admin</strong> in the header bar to unlock full administrative controls.
+          The Enterprise Warehouse Management module is locked. Switch your active role to <strong className="text-blue-700">Admin</strong> in the header bar to unlock full administrative controls.
         </p>
       </div>
     );
@@ -838,14 +838,14 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
   return (
     <div className="space-y-8 font-sans">
       
-      {/* ── HEADER BANNER (EMERALD WHITE CLEAN CLINICAL FEEL) ── */}
-      <div className="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white rounded-3xl p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-emerald-950/20">
+      {/* ── HEADER BANNER (BLUE WHITE CLEAN CLINICAL FEEL) ── */}
+      <div className="bg-gradient-to-r from-blue-800 to-blue-600 text-white rounded-3xl p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-blue-950/20">
         <div className="space-y-2 text-left">
-          <span className="px-3 py-1 bg-emerald-500/20 text-emerald-100 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-400/30">
+          <span className="px-3 py-1 bg-blue-500/20 text-blue-100 rounded-full text-[10px] font-black uppercase tracking-widest border border-blue-400/30">
             Enterprise Warehouse module
           </span>
           <h2 className="text-3xl font-black tracking-tight font-sans">Warehouse &amp; Stock Operations</h2>
-          <p className="text-sm text-emerald-100/80 max-w-xl font-medium">
+          <p className="text-sm text-blue-100/80 max-w-xl font-medium">
             Monitor branch pharmaceutical logistics, manage temperature-controlled vaccine stockpiles, track quarantine lots, and dispatch supplies to rack compartments.
           </p>
         </div>
@@ -854,7 +854,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
         <div className="flex flex-wrap items-center gap-3">
           <button 
             onClick={() => setIsAddWarehouseOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-emerald-50 text-emerald-800 rounded-2xl text-xs font-black transition shadow-lg hover:shadow-xl hover:-translate-y-0.5 transform cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-blue-50 text-blue-800 rounded-2xl text-xs font-black transition shadow-lg hover:shadow-xl hover:-translate-y-0.5 transform cursor-pointer"
           >
             <Plus size={16} />
             Add Warehouse
@@ -871,101 +871,224 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             
             {/* Total WH */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Warehouses</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{totalWHCount}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Physical units</span>
+            <div 
+              onClick={() => setActiveSubView('dashboard')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to view all warehouses"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Warehouses</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{totalWHCount}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Physical units</span>
+                </div>
               </div>
-              <button onClick={() => setActiveSubView('dashboard')} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Active WH */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Units</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-emerald-600">{activeWHCount}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Active zones</span>
+            <div 
+              onClick={() => setActiveSubView('dashboard')}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check active zones"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Units</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-blue-600">{activeWHCount}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Active zones</span>
+                </div>
               </div>
-              <button onClick={() => setActiveSubView('dashboard')} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Branch WH */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Branch Hubs</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{branchWHCount}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Branch warehouses</span>
+            <div 
+              onClick={() => {
+                const branchWH = warehousesList.find(w => w.type === 'Branch');
+                if (branchWH) {
+                  setSelectedWarehouseId(branchWH.id);
+                  setActiveSubView('warehouse-details');
+                  setDetailsTab('info');
+                } else {
+                  setActiveSubView('dashboard');
+                }
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check branch hubs"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Branch Hubs</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{branchWHCount}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Branch warehouses</span>
+                </div>
               </div>
-              <button onClick={() => setActiveSubView('dashboard')} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Stock Value */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Main Stock Value</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">₹{totalWHStockValue.toLocaleString()}</span>
-                <span className="text-[9px] text-slate-400 font-bold">Total valuation</span>
+            <div 
+              onClick={() => {
+                setSelectedWarehouseId('WH-MAIN-001');
+                setActiveSubView('warehouse-details');
+                setDetailsTab('inventory');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check main stock value"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Main Stock Value</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">₹{totalWHStockValue.toLocaleString()}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Total valuation</span>
+                </div>
               </div>
-              <button onClick={() => { setActiveSubView('warehouse-details'); setSelectedWarehouseId('WH-MAIN-001'); setDetailsTab('inventory'); }} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Total Qty */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Inventory</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{totalStockQty} <span className="text-xs text-slate-400">bx</span></span>
-                <span className="text-[9px] text-slate-400 font-bold">Stored boxes</span>
+            <div 
+              onClick={() => {
+                setSelectedWarehouseId('WH-MAIN-001');
+                setActiveSubView('warehouse-details');
+                setDetailsTab('inventory');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to view total inventory quantity"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Inventory</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{totalStockQty} <span className="text-xs text-slate-400">bx</span></span>
+                  <span className="text-[9px] text-slate-400 font-bold">Stored boxes</span>
+                </div>
               </div>
-              <button onClick={() => { setActiveSubView('warehouse-details'); setSelectedWarehouseId('WH-MAIN-001'); setDetailsTab('inventory'); }} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Pending Transfers */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Trans</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className={`text-2xl font-black ${pendingTransfersCount > 0 ? 'text-amber-600' : 'text-slate-800'}`}>{pendingTransfersCount}</span>
-                <span className="text-[9px] text-slate-400 font-bold">In transit</span>
+            <div 
+              onClick={() => {
+                setSelectedWarehouseId('WH-MAIN-001');
+                setActiveSubView('warehouse-details');
+                setDetailsTab('transfers');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-amber-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check pending transfers"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Trans</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className={`text-2xl font-black ${pendingTransfersCount > 0 ? 'text-amber-600' : 'text-slate-800'}`}>{pendingTransfersCount}</span>
+                  <span className="text-[9px] text-slate-400 font-bold">In transit</span>
+                </div>
               </div>
-              <button onClick={() => { setActiveSubView('warehouse-details'); setSelectedWarehouseId('WH-MAIN-001'); setDetailsTab('transfers'); }} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-amber-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-amber-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Near Expiry */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Near Expiry</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className={`text-2xl font-black ${nearExpiryBatchesCount > 0 ? 'text-amber-500' : 'text-slate-800'}`}>{nearExpiryBatchesCount}</span>
-                {nearExpiryBatchesCount > 0 ? (
-                  <span className="text-[8px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">Near expiry</span>
-                ) : (
-                  <span className="text-[9px] text-slate-400 font-bold">Batches</span>
-                )}
+            <div 
+              onClick={() => {
+                setSelectedWarehouseId('WH-MAIN-001');
+                setActiveSubView('warehouse-details');
+                setDetailsTab('inventory');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-amber-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check near expiry batches"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Near Expiry</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className={`text-2xl font-black ${nearExpiryBatchesCount > 0 ? 'text-amber-500' : 'text-slate-800'}`}>{nearExpiryBatchesCount}</span>
+                  {nearExpiryBatchesCount > 0 ? (
+                    <span className="text-[8px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">Near expiry</span>
+                  ) : (
+                    <span className="text-[9px] text-slate-400 font-bold">Batches</span>
+                  )}
+                </div>
               </div>
-              <button onClick={() => { setActiveSubView('warehouse-details'); setSelectedWarehouseId('WH-MAIN-001'); setDetailsTab('inventory'); }} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-amber-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-amber-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Low stock */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Low Stock SKU</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className={`text-2xl font-black ${lowStockItemsCount > 0 ? 'text-rose-500 font-black' : 'text-slate-800'}`}>{lowStockItemsCount}</span>
-                {lowStockItemsCount > 0 ? (
-                  <span className="text-[8px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-bold uppercase">Low stock</span>
-                ) : (
-                  <span className="text-[9px] text-slate-400 font-bold">Items</span>
-                )}
+            <div 
+              onClick={() => {
+                setSelectedWarehouseId('WH-MAIN-001');
+                setActiveSubView('warehouse-details');
+                setDetailsTab('inventory');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-rose-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check low stock items"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Low Stock SKU</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className={`text-2xl font-black ${lowStockItemsCount > 0 ? 'text-rose-500 font-black' : 'text-slate-800'}`}>{lowStockItemsCount}</span>
+                  {lowStockItemsCount > 0 ? (
+                    <span className="text-[8px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-bold uppercase">Low stock</span>
+                  ) : (
+                    <span className="text-[9px] text-slate-400 font-bold">Items</span>
+                  )}
+                </div>
               </div>
-              <button onClick={() => { setActiveSubView('warehouse-details'); setSelectedWarehouseId('WH-MAIN-001'); setDetailsTab('inventory'); }} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-rose-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-rose-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
             {/* Utilization */}
-            <div className="bg-white border border-slate-200 p-4 rounded-[20px] shadow-sm flex flex-col justify-between hover:shadow-md transition">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Utilization</span>
-              <div className="mt-2 flex justify-between items-baseline">
-                <span className="text-2xl font-black text-slate-800">{capacityUtilization}%</span>
-                <span className="text-[9px] text-slate-400 font-bold">Space occupied</span>
+            <div 
+              onClick={() => {
+                setSelectedWarehouseId('WH-MAIN-001');
+                setActiveSubView('warehouse-details');
+                setDetailsTab('racks');
+              }}
+              className="unique-card p-5 text-left relative overflow-hidden cursor-pointer hover:shadow-xl hover:border-blue-200 hover:scale-[1.01] transition-all duration-300 group flex flex-col justify-between"
+              title="Click to check capacity utilization"
+            >
+              <div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Utilization</span>
+                <div className="mt-2 flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-slate-800">{capacityUtilization}%</span>
+                  <span className="text-[9px] text-slate-400 font-bold">Space occupied</span>
+                </div>
               </div>
-              <button onClick={() => setActiveSubView('dashboard')} className="text-[10px] font-black text-emerald-600 hover:text-emerald-800 uppercase tracking-wider text-left mt-2 hover:underline cursor-pointer">View Details →</button>
+              <div className="w-1.5 h-6 bg-blue-500 rounded-full absolute right-4 top-5" />
+              <div className="flex items-center gap-1 text-[8px] font-extrabold text-blue-600 mt-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 select-none">
+                <span>View Details</span>
+                <ArrowRight size={9} className="transform group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
             </div>
 
           </div>
@@ -975,19 +1098,19 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
           <div className="space-y-4 text-left">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-black text-slate-800 tracking-tight flex items-center gap-2">
-                <Building2 size={20} className="text-emerald-700" />
+                <Building2 size={20} className="text-blue-700" />
                 Active Pharmacy Warehousing Network
               </h3>
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsTransferW2WOpen(true)}
-                  className="px-4 py-2 border border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                  className="px-4 py-2 border border-blue-200 bg-white hover:bg-blue-50 text-blue-800 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
                 >
                   Transfer Stock (W2W)
                 </button>
                 <button
                   onClick={() => setIsGRNOpen(true)}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
                 >
                   Receive Purchase (GRN)
                 </button>
@@ -1005,7 +1128,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 return (
                   <div 
                     key={wh.id}
-                    className="bg-white border border-emerald-100 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-emerald-200 transition duration-300 flex flex-col justify-between text-left space-y-4"
+                    className="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition duration-300 flex flex-col justify-between text-left space-y-4"
                   >
                     {/* Header line */}
                     <div className="flex justify-between items-start">
@@ -1014,7 +1137,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                         <span className="text-[10px] font-mono text-slate-400 bg-slate-50 border border-slate-100 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">{wh.code}</span>
                       </div>
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                        wh.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-slate-100 text-slate-500 border border-slate-200'
+                        wh.status === 'Active' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-slate-100 text-slate-500 border border-slate-200'
                       }`}>
                         {wh.status}
                       </span>
@@ -1028,7 +1151,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                       </div>
                       <div>
                         <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-0.5">Stock Quantity</span>
-                        <span className="text-xs font-black text-emerald-800">{stockQty} boxes</span>
+                        <span className="text-xs font-black text-blue-800">{stockQty} boxes</span>
                       </div>
                       <div className="col-span-2">
                         <div className="flex justify-between text-[9px] font-bold text-slate-400 uppercase mb-1">
@@ -1038,7 +1161,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                         <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                           <div 
                             className={`h-full rounded-full transition-all duration-500 ${
-                              occupiedPct > 90 ? 'bg-rose-500' : occupiedPct > 75 ? 'bg-amber-500' : 'bg-emerald-600'
+                              occupiedPct > 90 ? 'bg-rose-500' : occupiedPct > 75 ? 'bg-amber-500' : 'bg-blue-600'
                             }`}
                             style={{ width: `${occupiedPct}%` }}
                           />
@@ -1077,7 +1200,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                           setFormW2W(prev => ({ ...prev, source: wh.name }));
                           setIsTransferW2WOpen(true);
                         }}
-                        className="py-2 border border-emerald-100 hover:bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="py-2 border border-blue-100 hover:bg-blue-50 text-blue-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <ArrowLeftRight size={12} />
                         Transfer
@@ -1088,7 +1211,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                           setDetailsTab('inventory');
                           setActiveSubView('warehouse-details');
                         }}
-                        className="py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Package size={12} />
                         Inventory
@@ -1114,14 +1237,14 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                   setActiveRackId(null);
                   setActiveCompartmentId(null);
                 }}
-                className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-700 font-bold mb-2 transition"
+                className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-blue-700 font-bold mb-2 transition"
               >
                 <ArrowRight size={14} className="rotate-180" />
                 Back to Warehouses Dashboard
               </button>
               <div className="flex items-center gap-3">
                 <h3 className="text-2xl font-black text-slate-800 tracking-tight">{currentSelectedWH.name}</h3>
-                <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-100 rounded-full text-[10px] font-black uppercase tracking-wider">
                   {currentSelectedWH.type} WH
                 </span>
               </div>
@@ -1136,13 +1259,13 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
               </button>
               <button 
                 onClick={() => setIsTransferW2ROpen(true)}
-                className="px-4 py-2 border border-emerald-200 hover:bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                className="px-4 py-2 border border-blue-200 hover:bg-blue-50 text-blue-800 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
               >
                 Allocate to Rack
               </button>
               <button 
                 onClick={() => setIsTransferR2WOpen(true)}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
               >
                 Pull from Rack
               </button>
@@ -1192,7 +1315,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
             {/* Available capacity */}
             <div className="bg-white border border-slate-100 p-4 rounded-2xl shadow-sm">
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Available Capacity</span>
-              <span className="text-xl font-black text-emerald-600">
+              <span className="text-xl font-black text-blue-600">
                 {Math.max(0, currentSelectedWH.storageCapacity - derivedInventory.filter(item => item.warehouseLocation === currentSelectedWH.name).reduce((sum, item) => sum + item.qty, 0))} units
               </span>
             </div>
@@ -1219,7 +1342,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                   }}
                   className={`flex items-center gap-2 pb-3.5 text-xs font-bold uppercase tracking-wider transition border-b-2 cursor-pointer ${
                     detailsTab === tab.id
-                      ? 'border-emerald-600 text-emerald-800'
+                      ? 'border-blue-600 text-blue-800'
                       : 'border-transparent text-slate-400 hover:text-slate-600'
                   }`}
                 >
@@ -1231,7 +1354,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
           </div>
 
           {/* Tab Content Panels */}
-          <div className="bg-white border border-emerald-100 rounded-3xl p-6 shadow-sm">
+          <div className="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm">
             
             {/* TAB: INFO */}
             {detailsTab === 'info' && (
@@ -1262,7 +1385,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                     </div>
                     <div>
                       <span className="text-slate-400 block mb-0.5">Temperature Zone</span>
-                      <span className="font-bold text-emerald-700">{currentSelectedWH.tempZone}</span>
+                      <span className="font-bold text-blue-700">{currentSelectedWH.tempZone}</span>
                     </div>
                   </div>
                 </div>
@@ -1389,16 +1512,16 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                             <span className="block text-[10px]">{item.mfgDate}</span>
                             <span className="block text-[10px] font-bold">{item.expiryDate}</span>
                           </td>
-                          <td className="py-3 px-4 text-right font-black text-emerald-800 font-mono">{item.qty} {item.unit}</td>
+                          <td className="py-3 px-4 text-right font-black text-blue-800 font-mono">{item.qty} {item.unit}</td>
                           <td className="py-3 px-4 text-center">
-                            <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-100 rounded text-emerald-800 font-bold text-[10px]">
+                            <span className="px-2 py-0.5 bg-blue-50 border border-blue-100 rounded text-blue-800 font-bold text-[10px]">
                               {item.rackLocation}
                             </span>
                           </td>
                           <td className="py-3 px-4 text-slate-600 font-medium">{item.supplier}</td>
                           <td className="py-3 px-4 text-center">
                             <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                              item.status === 'Expired' ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                              item.status === 'Expired' ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-blue-50 text-blue-700 border border-blue-100'
                             }`}>
                               {item.status}
                             </span>
@@ -1430,7 +1553,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                       setActiveRackId(null);
                       setActiveCompartmentId(null);
                     }}
-                    className={`cursor-pointer transition ${!activeRackId ? 'text-emerald-800' : 'hover:text-emerald-600'}`}
+                    className={`cursor-pointer transition ${!activeRackId ? 'text-blue-800' : 'hover:text-blue-600'}`}
                   >
                     Racks Grid
                   </span>
@@ -1439,7 +1562,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                       <ChevronRight size={14} />
                       <span 
                         onClick={() => setActiveCompartmentId(null)}
-                        className={`cursor-pointer transition ${!activeCompartmentId ? 'text-emerald-800' : 'hover:text-emerald-600'}`}
+                        className={`cursor-pointer transition ${!activeCompartmentId ? 'text-blue-800' : 'hover:text-blue-600'}`}
                       >
                         {racksData.find(r => r.id === activeRackId)?.name}
                       </span>
@@ -1448,7 +1571,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                   {activeCompartmentId && (
                     <>
                       <ChevronRight size={14} />
-                      <span className="text-emerald-800">Rack {activeCompartmentId}</span>
+                      <span className="text-blue-800">Rack {activeCompartmentId}</span>
                     </>
                   )}
                 </div>
@@ -1484,13 +1607,13 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                               </div>
                               <div className="flex justify-between font-medium">
                                 <span className="text-slate-400">Available Space:</span>
-                                <span className="text-emerald-700 font-black">{availCap} units</span>
+                                <span className="text-blue-700 font-black">{availCap} units</span>
                               </div>
                             </div>
 
                             <button
                               onClick={() => setActiveRackId(rack.id)}
-                              className="py-2 w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-black transition cursor-pointer"
+                              className="py-2 w-full bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl text-xs font-black transition cursor-pointer"
                             >
                               Explore Racks
                             </button>
@@ -1509,7 +1632,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                       </h4>
                       <button
                         onClick={() => setIsAddCompartmentOpen(true)}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <PlusCircle size={14} />
                         Add Rack
@@ -1529,7 +1652,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                                 <h5 className="font-extrabold text-slate-800 text-sm">Rack {comp.name}</h5>
                                 <span className="text-[10px] text-slate-400 font-bold uppercase">{comp.category} Zone</span>
                               </div>
-                              <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-[9px] uppercase tracking-wider">
+                              <span className="px-2 py-0.5 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-[9px] uppercase tracking-wider">
                                 {comp.status}
                               </span>
                             </div>
@@ -1554,7 +1677,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                                   setFormW2R(prev => ({ ...prev, rackId: activeRackId, compartmentId: comp.id }));
                                   setIsTransferW2ROpen(true);
                                 }}
-                                className="py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-black transition cursor-pointer"
+                                className="py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl text-xs font-black transition cursor-pointer"
                               >
                                 Move Stock In
                               </button>
@@ -1578,7 +1701,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                             setFormR2W(prev => ({ ...prev, rackId: activeRackId, compartmentId: activeCompartmentId }));
                             setIsTransferR2WOpen(true);
                           }}
-                          className="px-4 py-2 border border-emerald-200 hover:bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold transition cursor-pointer animate-pulse"
+                          className="px-4 py-2 border border-blue-200 hover:bg-blue-50 text-blue-800 rounded-xl text-xs font-bold transition cursor-pointer animate-pulse"
                         >
                           Transfer to Warehouse (R2W)
                         </button>
@@ -1607,7 +1730,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                                 <td className="py-3 px-4 font-extrabold text-slate-700">{item.name}</td>
                                 <td className="py-3 px-4 font-mono font-semibold text-slate-500">{item.batchNumber}</td>
                                 <td className="py-3 px-4 font-mono text-slate-500">{item.expiryDate}</td>
-                                <td className="py-3 px-4 text-right font-black text-emerald-800">{item.qty}</td>
+                                <td className="py-3 px-4 text-right font-black text-blue-800">{item.qty}</td>
                                 <td className="py-3 px-4 text-center text-slate-500 font-bold">{item.unit}</td>
                                 <td className="py-3 px-4 text-slate-600 font-medium">{item.supplier}</td>
                               </tr>
@@ -1636,7 +1759,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                   <h4 className="font-extrabold text-slate-800 text-sm">Warehouse-to-Warehouse Stock transfers</h4>
                   <button
                     onClick={() => setIsTransferW2WOpen(true)}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
                   >
                     Initiate W2W Transfer
                   </button>
@@ -1668,7 +1791,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                             <span className="font-extrabold text-slate-800 block">{t.medicineName}</span>
                             <span className="text-[10px] text-slate-400 font-mono block">Batch: {t.batchNumber}</span>
                           </td>
-                          <td className="py-3 px-4 text-center font-bold text-emerald-800 font-mono">{t.qty}</td>
+                          <td className="py-3 px-4 text-center font-bold text-blue-800 font-mono">{t.qty}</td>
                           <td className="py-3 px-4 text-center font-mono text-[10px] text-slate-500">
                             <span className="block">Disp: {t.dispatchDate}</span>
                             <span className="block">Est: {t.arrivalDate}</span>
@@ -1679,7 +1802,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                           </td>
                           <td className="py-3 px-4 text-center">
                             <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                              t.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                              t.status === 'Completed' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
                               t.status === 'In Transit' ? 'bg-amber-50 text-amber-700 border border-amber-100' :
                               t.status === 'Dispatched' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
                               'bg-slate-100 text-slate-500 border border-slate-200'
@@ -1691,7 +1814,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                             {t.status === 'Requested' && (
                               <button 
                                 onClick={() => processTransferWorkflow(t.id, 'Approved')}
-                                className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg text-[10px] font-black tracking-wider uppercase cursor-pointer"
+                                className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-lg text-[10px] font-black tracking-wider uppercase cursor-pointer"
                               >
                                 Approve
                               </button>
@@ -1723,7 +1846,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                             {t.status === 'Received' && (
                               <button 
                                 onClick={() => processTransferWorkflow(t.id, 'Completed')}
-                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-black tracking-wider uppercase cursor-pointer"
+                                className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[10px] font-black tracking-wider uppercase cursor-pointer"
                               >
                                 Complete
                               </button>
@@ -1767,7 +1890,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                           <td className="py-3 px-4 font-extrabold text-slate-700">{log.medicineName}</td>
                           <td className="py-3 px-4 font-semibold">
                             <span className={`px-2 py-0.5 rounded text-[10px] ${
-                              log.type === 'Stock In' ? 'bg-emerald-50 text-emerald-700' :
+                              log.type === 'Stock In' ? 'bg-blue-50 text-blue-700' :
                               log.type === 'Stock Out' ? 'bg-rose-50 text-rose-700' :
                               'bg-amber-50 text-amber-700'
                             }`}>
@@ -1811,7 +1934,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                           <td className="py-3 px-4 text-center font-mono text-slate-500">{doc.uploadDate}</td>
                           <td className="py-3 px-4 text-center font-mono font-bold text-slate-700">{doc.expiryDate}</td>
                           <td className="py-3 px-4 text-center">
-                            <span className="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-100 text-[10px]">
+                            <span className="px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 font-bold border border-blue-100 text-[10px]">
                               {doc.status}
                             </span>
                           </td>
@@ -1837,9 +1960,9 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
           {currentSelectedWH.name === 'Cold Storage Warehouse' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
               {/* Cold storage logs */}
-              <div className="bg-white border border-emerald-100 rounded-3xl p-6 shadow-sm text-left space-y-4 lg:col-span-2">
+              <div className="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm text-left space-y-4 lg:col-span-2">
                 <h4 className="font-black text-slate-800 flex items-center gap-2">
-                  <Thermometer className="text-emerald-600 animate-pulse" size={18} />
+                  <Thermometer className="text-blue-600 animate-pulse" size={18} />
                   Continuous Temperature Logs (24h)
                 </h4>
                 <div className="overflow-x-auto">
@@ -1857,9 +1980,9 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                         <tr key={log.logId} className="border-b border-slate-100">
                           <td className="py-3 font-mono font-bold text-slate-500">{log.logId}</td>
                           <td className="py-3 text-slate-600 font-medium">{log.date}</td>
-                          <td className="py-3 text-center font-black text-emerald-800 font-mono">{log.temperature}°C</td>
+                          <td className="py-3 text-center font-black text-blue-800 font-mono">{log.temperature}°C</td>
                           <td className="py-3 text-center">
-                            <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded text-[10px] font-bold">
+                            <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px] font-bold">
                               {log.status}
                             </span>
                           </td>
@@ -1871,22 +1994,22 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
               </div>
 
               {/* Vaccine & Insulin tracker list */}
-              <div className="bg-white border border-emerald-100 rounded-3xl p-6 shadow-sm text-left space-y-4">
+              <div className="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm text-left space-y-4">
                 <h4 className="font-black text-slate-800">Cold-chain Medicines Stock</h4>
                 <div className="space-y-3">
-                  <div className="p-3 bg-emerald-50/50 border border-emerald-100 rounded-2xl flex items-center justify-between">
+                  <div className="p-3 bg-blue-50/50 border border-blue-100 rounded-2xl flex items-center justify-between">
                     <div>
                       <span className="font-extrabold text-slate-700 text-xs block">Vaccine Inventory</span>
                       <span className="text-[10px] text-slate-400 font-medium">Covishield / Hepatitis B</span>
                     </div>
-                    <span className="font-mono font-black text-emerald-800 text-sm">80 boxes</span>
+                    <span className="font-mono font-black text-blue-800 text-sm">80 boxes</span>
                   </div>
-                  <div className="p-3 bg-emerald-50/50 border border-emerald-100 rounded-2xl flex items-center justify-between">
+                  <div className="p-3 bg-blue-50/50 border border-blue-100 rounded-2xl flex items-center justify-between">
                     <div>
                       <span className="font-extrabold text-slate-700 text-xs block">Insulin Inventory</span>
                       <span className="text-[10px] text-slate-400 font-medium">Insulin Glargine / Humalog</span>
                     </div>
-                    <span className="font-mono font-black text-emerald-800 text-sm">50 boxes</span>
+                    <span className="font-mono font-black text-blue-800 text-sm">50 boxes</span>
                   </div>
                 </div>
               </div>
@@ -1963,9 +2086,9 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-left">
           
           {/* Alerts feed */}
-          <div className="bg-white border border-emerald-100 rounded-3xl p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-4">
             <h4 className="font-black text-slate-800 flex items-center gap-2">
-              <Bell size={18} className="text-emerald-600" />
+              <Bell size={18} className="text-blue-600" />
               Live Warehouse Alerts Feed
             </h4>
             <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-2">
@@ -1975,7 +2098,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                     <span className={`p-1 rounded-xl shrink-0 mt-0.5 ${
                       n.type === 'danger' ? 'bg-rose-50 text-rose-600' :
                       n.type === 'warning' ? 'bg-amber-50 text-amber-600' :
-                      'bg-emerald-50 text-emerald-600'
+                      'bg-blue-50 text-blue-600'
                     }`}>
                       <AlertCircle size={14} />
                     </span>
@@ -1993,9 +2116,9 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
           </div>
 
           {/* Audit Trail */}
-          <div className="bg-white border border-emerald-100 rounded-3xl p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-4">
             <h4 className="font-black text-slate-800 flex items-center gap-2">
-              <ShieldCheck size={18} className="text-emerald-600" />
+              <ShieldCheck size={18} className="text-blue-600" />
               Admin Action Audit Ledger
             </h4>
             <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-2">
@@ -2003,7 +2126,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <div key={log.id} className="p-3 bg-slate-50 rounded-2xl border border-slate-100 flex items-start justify-between text-xs">
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-bold text-emerald-800 uppercase tracking-widest text-[9px]">{log.module || 'Warehouse'}</span>
+                      <span className="font-bold text-blue-800 uppercase tracking-widest text-[9px]">{log.module || 'Warehouse'}</span>
                       <span className="text-slate-400 font-mono text-[9px]">{log.timestamp}</span>
                     </div>
                     <p className="font-semibold text-slate-700">{log.action}</p>
@@ -2031,10 +2154,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 1. Add Warehouse Modal */}
       {isAddWarehouseOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Building2 size={20} className="text-emerald-700" />
+                <Building2 size={20} className="text-blue-700" />
                 Register New Warehouse Facility
               </h3>
               <button onClick={() => setIsAddWarehouseOpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2143,7 +2266,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsAddWarehouseOpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Save Warehouse
                 </button>
               </div>
@@ -2155,10 +2278,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 2. Edit Warehouse Modal */}
       {isEditWarehouseOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Edit3 size={20} className="text-emerald-700" />
+                <Edit3 size={20} className="text-blue-700" />
                 Modify Warehouse Settings: {warehouseToEdit?.name}
               </h3>
               <button onClick={() => setIsEditWarehouseOpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2246,7 +2369,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsEditWarehouseOpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Save Changes
                 </button>
               </div>
@@ -2258,10 +2381,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 3. W2W Transfer Modal */}
       {isTransferW2WOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-xl text-left space-y-6 animate-fade-in-up">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-xl text-left space-y-6 animate-fade-in-up">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <ArrowLeftRight size={20} className="text-emerald-700" />
+                <ArrowLeftRight size={20} className="text-blue-700" />
                 Inter-Warehouse Bulk Stock Transfer (W2W)
               </h3>
               <button onClick={() => setIsTransferW2WOpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2328,7 +2451,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsTransferW2WOpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Submit Transfer
                 </button>
               </div>
@@ -2340,10 +2463,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 4. W2R Transfer Modal */}
       {isTransferW2ROpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Layers size={18} className="text-emerald-700" />
+                <Layers size={18} className="text-blue-700" />
                 Allocate stock from Warehouse to Rack Compartment
               </h3>
               <button onClick={() => setIsTransferW2ROpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2406,7 +2529,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsTransferW2ROpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Allocate Stock
                 </button>
               </div>
@@ -2418,10 +2541,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 5. Rack to Warehouse Transfer Modal */}
       {isTransferR2WOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Layers size={18} className="text-emerald-700" />
+                <Layers size={18} className="text-blue-700" />
                 Pull stock from Rack Compartment back to Warehouse Area
               </h3>
               <button onClick={() => setIsTransferR2WOpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2484,7 +2607,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsTransferR2WOpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Transfer Stock
                 </button>
               </div>
@@ -2496,10 +2619,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 6. Purchase Receiving GRN Modal */}
       {isGRNOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-xl text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-xl text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Truck size={20} className="text-emerald-700" />
+                <Truck size={20} className="text-blue-700" />
                 Goods Receipt Note Registry (GRN)
               </h3>
               <button onClick={() => setIsGRNOpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2582,7 +2705,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsGRNOpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Receive Stock
                 </button>
               </div>
@@ -2594,7 +2717,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 7. Stock Adjustment Modal */}
       {isAdjustmentOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2 text-rose-700">
                 <ShieldAlert size={20} />
@@ -2660,10 +2783,10 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
       {/* 8. Add Compartment Modal */}
       {isAddCompartmentOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[32px] border border-emerald-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
+          <div className="bg-white rounded-[32px] border border-blue-100 shadow-2xl p-8 w-full max-w-md text-left space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 pb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <PlusCircle size={20} className="text-emerald-700" />
+                <PlusCircle size={20} className="text-blue-700" />
                 Add New Sub-Rack
               </h3>
               <button onClick={() => setIsAddCompartmentOpen(false)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 transition cursor-pointer">
@@ -2699,7 +2822,7 @@ export default function WarehouseView({ role, setSchemaModalTable }) {
                 <button type="button" onClick={() => setIsAddCompartmentOpen(false)} className="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-2xl text-xs font-bold transition cursor-pointer">
                   Cancel
                 </button>
-                <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
+                <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition shadow-lg cursor-pointer">
                   Create Rack
                 </button>
               </div>

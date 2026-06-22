@@ -83,11 +83,7 @@ export function DBProvider({ children }) {
     { id: 'TRF-001', date: '2026-06-10 09:00 AM', medicineId: 1, medicineName: 'Calpol 650mg', fromLocation: 'W-Row-4-Bin-A', toRack: 'A1', qty: 50, transferredBy: 'Inventory Staff', remarks: 'Restocking shelf from warehouse' }
   ];
 
-  const initialSuppliers = [
-    { id: 1, name: 'Apex Medical Supplies', contact: 'John Carter', phone: '+91 98765 43210', email: 'orders@apexmed.com', paymentStatus: 'Paid', returnsCount: 2, balanceDue: 0.00 },
-    { id: 2, name: 'Biocare Pharma Distributors', contact: 'Sarah Jenkins', phone: '+91 99887 76655', email: 'billing@biocare.com', paymentStatus: 'Credit', returnsCount: 5, balanceDue: 4500.00 },
-    { id: 3, name: 'Universal Healthcare Ltd', contact: 'Robert Downey', phone: '+91 88776 65544', email: 'sales@universalhealth.com', paymentStatus: 'Pending', returnsCount: 0, balanceDue: 12400.00 }
-  ];
+  const initialSuppliers = [];
 
   const initialPurchaseRequests = [
     { id: 'PR-001', medicineId: 3, medicineName: 'Amoxicillin 500mg', requestedQty: 100, priority: 'High', status: 'Approved', requestDate: '2026-06-10', requestedBy: 'Pharmacist', remarks: 'Stock critically low at 8 pcs' },
@@ -111,19 +107,9 @@ export function DBProvider({ children }) {
     }
   ];
 
-  const initialPrescriptions = [
-    { id: 'RX-9844', patient: 'Anand Kumar', doctor: 'Dr. S. Sharma', department: 'Cardiology', date: '2026-06-12', items: [{ name: 'Lipitor 10mg', qty: 10, dosage: '1-0-1', note: 'Daily 1 after dinner' }, { name: 'Calpol 650mg', qty: 5, dosage: '0-0-1', note: 'SOS' }], status: 'Pending', entryMode: 'System' },
-    { id: 'RX-9845', patient: 'Meera Nair', doctor: 'Dr. V. Menon', department: 'Endocrinology', date: '2026-06-12', items: [{ name: 'Metformin 500mg', qty: 30, dosage: '1-0-1', note: 'Twice daily with meals' }, { name: 'Insulin Glargine', qty: 1, dosage: '0-0-0', note: '10 units daily before breakfast' }], status: 'Pending', entryMode: 'System' },
-    { id: 'RX-9842', patient: 'David Miller', doctor: 'Dr. G. Roy', department: 'General Medicine', date: '2026-06-11', items: [{ name: 'Amoxicillin 500mg', qty: 15, dosage: '1-1-1', note: 'Thrice daily for 5 days' }], status: 'Dispensed', entryMode: 'System' }
-  ];
+  const initialPrescriptions = [];
 
-  const initialSalesHistory = [
-    { id: 'BILL-10029', date: '2026-06-12 09:30 AM', patient: 'Rohan Sharma', total: 420.00, gst: 45.00, discount: 0, paymentMethod: 'UPI', status: 'Paid', items: [{ name: 'Insulin Glargine 100 IU/ml', qty: 1, price: 420.00, gstRate: 5, total: 420.00 }] },
-    { id: 'BILL-10030', date: '2026-06-12 10:15 AM', patient: 'Grace Taylor', total: 65.00, gst: 7.20, discount: 0, paymentMethod: 'Cash', status: 'Paid', items: [{ name: 'Pantocid 40mg', qty: 1, price: 65.00, gstRate: 12, total: 65.00 }] },
-    { id: 'BILL-10031', date: '2026-06-12 10:30 AM', patient: 'Aarav Patel', total: 195.00, gst: 21.00, discount: 0, paymentMethod: 'Mixed (Cash/UPI)', status: 'Paid', items: [{ name: 'Calpol 650mg', qty: 6, price: 32.50, gstRate: 12, total: 195.00 }] },
-    { id: 'BILL-10028', date: '2026-05-28 02:15 PM', patient: 'Priya Singh', total: 340.00, gst: 38.00, discount: 10, paymentMethod: 'Card', status: 'Paid', items: [{ name: 'Amoxicillin 500mg', qty: 4, price: 85.00, gstRate: 12, total: 340.00 }] },
-    { id: 'BILL-10027', date: '2026-05-15 11:00 AM', patient: 'Rajan Das', total: 130.00, gst: 14.00, discount: 0, paymentMethod: 'UPI', status: 'Paid', items: [{ name: 'Calpol 650mg', qty: 4, price: 32.50, gstRate: 12, total: 130.00 }] }
-  ];
+  const initialSalesHistory = [];
 
   const initialInventoryLogs = [
     { id: 'TRX-101', date: '2026-06-12 08:30 AM', medicineName: 'Calpol 650mg', type: 'Stock In', qty: 50, user: 'Inventory Staff', remarks: 'Received from GRN B-CALP42' },
@@ -155,41 +141,26 @@ export function DBProvider({ children }) {
     { id: 'LOG-002', timestamp: '2026-06-12 09:30 AM', user: 'Billing Staff', action: 'Invoice Generated', details: 'Printed BILL-10029 for Rohan Sharma' }
   ];
 
-  const initialSupplierInvoices = [
-    { id: 'INV-SUP-901', supplierId: 2, date: '2026-06-10 11:00 AM', invoiceNumber: 'AP-4491', amount: 4500.00, vehicleNumber: 'MH-12-PQ-9988', contactNumber: '+91 9988776655', deliveredBy: 'Ramesh Kumar', receivedBy: 'Karan Singh', remarks: 'Acquired 50 Novamox strips', status: 'Unpaid' },
-    { id: 'INV-SUP-902', supplierId: 3, date: '2026-06-11 03:30 PM', invoiceNumber: 'UN-8822', amount: 12400.00, vehicleNumber: 'DL-3C-AS-1234', contactNumber: '+91 9876543210', deliveredBy: 'Sanjay Dutt', receivedBy: 'Karan Singh', remarks: 'Acquired 10 Lantus boxes', status: 'Unpaid' }
-  ];
+  const initialSupplierInvoices = [];
 
-  const initialSupplierPayments = [
-    { id: 'PAY-SUP-101', supplierId: 1, date: '2026-06-05 10:15 AM', referenceNumber: 'TXN-98442', amount: 6500.00, remarks: 'Clearing previous delivery invoice', method: 'Bank Transfer' }
-  ];
+  const initialSupplierPayments = [];
 
-  const initialSupplierLedger = [
-    { id: 'LDG-001', date: '2026-06-05 10:15 AM', supplierId: 1, type: 'Payment', amount: 6500.00, remarks: 'Settled invoice TXN-98442' },
-    { id: 'LDG-002', date: '2026-06-10 11:00 AM', supplierId: 2, type: 'Invoice', amount: 4500.00, remarks: 'Supplier invoice AP-4491 generated' },
-    { id: 'LDG-003', date: '2026-06-11 03:30 PM', supplierId: 3, type: 'Invoice', amount: 12400.00, remarks: 'Supplier invoice UN-8822 generated' }
-  ];
+  const initialSupplierLedger = [];
 
   const initialCashRegister = [
     { id: 'CR-001', date: '2026-06-12', openedBy: 'Billing Staff', openingBalance: 5000.00, closingBalance: null, status: 'Open', cashSales: 65.00, upiSales: 615.00, cardSales: 0.00, totalSales: 680.00, notes: 'Regular shift' }
   ];
 
-  const initialPatientReturns = [
-    { id: 'PRET-001', date: '2026-06-11 03:00 PM', billId: 'BILL-10028', patientName: 'Priya Singh', medicineName: 'Amoxicillin 500mg', returnQty: 2, refundAmount: 149.60, reason: 'Medicine not required after doctor review', processedBy: 'Billing Staff' }
-  ];
+  const initialPatientReturns = [];
 
-  const initialSupplierReturns = [
-    { id: 'SRET-001', date: '2026-06-09 10:00 AM', supplierId: 2, supplierName: 'Biocare Pharma Distributors', medicineId: 3, medicineName: 'Amoxicillin 500mg', returnQty: 20, reason: 'Near expiry batch', creditAmount: 1360.00, status: 'Accepted', processedBy: 'Purchase Manager' }
-  ];
+  const initialSupplierReturns = [];
 
   const initialExpiryAlerts = [
     { id: 'EXP-ALERT-001', batchId: 1, batchNumber: 'B-CALP42', medicineId: 1, medicineName: 'Calpol 650mg', expiryDate: '2026-06-24', daysLeft: 8, alertTier: 'Critical', action: 'Active', createdAt: '2026-06-16' },
     { id: 'EXP-ALERT-002', batchId: 5, batchNumber: 'B-COV551', medicineId: 5, medicineName: 'Covishield Vaccine', expiryDate: '2026-07-01', daysLeft: 15, alertTier: 'Critical', action: 'Active', createdAt: '2026-06-16' }
   ];
 
-  const initialDispensingLogs = [
-    { id: 'DISP-001', date: '2026-06-11 02:00 PM', prescriptionId: 'RX-9842', patientName: 'David Miller', medicineId: 3, medicineName: 'Amoxicillin 500mg', batchId: 4, batchNumber: 'B-AMX99', qty: 15, dispensedBy: 'Pharmacist', fefoApplied: true }
-  ];
+  const initialDispensingLogs = [];
 
   // ─────────────────────────────────────────────────────────────────────────
   // REACTIVE STATE — each persists to localStorage
@@ -423,6 +394,54 @@ export function DBProvider({ children }) {
     { time: '08:00 AM', temp: 4.2, status: 'Normal' },
     { time: '07:00 AM', temp: 4.0, status: 'Normal' }
   ]);
+
+  // Clear default/mock supplier values from localStorage once
+  useEffect(() => {
+    const cleared = localStorage.getItem('db_suppliers_cleared_v3');
+    if (!cleared) {
+      // Invoices
+      const savedInvoices = localStorage.getItem('db_sup_invoices');
+      if (savedInvoices) {
+        const parsed = JSON.parse(savedInvoices);
+        const filtered = parsed.filter(inv => inv.id !== 'INV-SUP-901' && inv.id !== 'INV-SUP-902');
+        setSupplierInvoices(filtered);
+      }
+      
+      // Payments
+      const savedPayments = localStorage.getItem('db_sup_payments');
+      if (savedPayments) {
+        const parsed = JSON.parse(savedPayments);
+        const filtered = parsed.filter(pay => pay.id !== 'PAY-SUP-101');
+        setSupplierPayments(filtered);
+      }
+      
+      // Ledger
+      const savedLedger = localStorage.getItem('db_sup_ledger');
+      if (savedLedger) {
+        const parsed = JSON.parse(savedLedger);
+        const filtered = parsed.filter(ldg => ldg.id !== 'LDG-001' && ldg.id !== 'LDG-002' && ldg.id !== 'LDG-003');
+        setSupplierLedger(filtered);
+      }
+      
+      // Returns
+      const savedReturns = localStorage.getItem('db_supplier_returns');
+      if (savedReturns) {
+        const parsed = JSON.parse(savedReturns);
+        const filtered = parsed.filter(ret => ret.id !== 'SRET-001');
+        setSupplierReturns(filtered);
+      }
+      
+      // Suppliers list (local context fallback)
+      const savedSuppliers = localStorage.getItem('db_suppliers');
+      if (savedSuppliers) {
+        const parsed = JSON.parse(savedSuppliers);
+        const filtered = parsed.filter(s => s.id !== 1 && s.id !== 2 && s.id !== 3);
+        setSuppliers(filtered);
+      }
+
+      localStorage.setItem('db_suppliers_cleared_v3', 'true');
+    }
+  }, []);
 
   // ─────────────────────────────────────────────────────────────────────────
   // SYNC TO LOCALSTORAGE

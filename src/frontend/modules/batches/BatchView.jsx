@@ -68,8 +68,20 @@ export default function BatchView({ setSchemaModalTable }) {
                 </tr>
               </thead>
               <tbody>
-                {batches.map(b => {
-                  const med = medicines.find(m => m.id === b.medicineId);
+                 {batches.map(b => {
+                  const initialNames = {
+                    1: 'Calpol 650mg',
+                    2: 'Insulin Glargine 100 IU/ml',
+                    3: 'Amoxicillin 500mg',
+                    4: 'Lipitor 10mg',
+                    5: 'Covishield Vaccine',
+                    6: 'Metformin 500mg',
+                    7: 'Pantocid 40mg'
+                  };
+                  const med = medicines.find(m => 
+                    String(m.id) === String(b.medicineId) ||
+                    (initialNames[b.medicineId] && m.name.toLowerCase().trim() === initialNames[b.medicineId].toLowerCase().trim())
+                  );
                   return (
                     <tr key={b.id} className="border-b border-slate-100 hover:bg-slate-50/50">
                       <td className="py-3">
@@ -185,7 +197,20 @@ export default function BatchView({ setSchemaModalTable }) {
       {/* MEDICINE DETAIL MODAL POPUP */}
       {/* ========================================================= */}
       {selectedMed && (() => {
-        const associatedBatches = batches.filter(b => b.medicineId === selectedMed.id);
+        const associatedBatches = batches.filter(b => {
+          if (String(b.medicineId) === String(selectedMed.id)) return true;
+          const initialNames = {
+            1: 'Calpol 650mg',
+            2: 'Insulin Glargine 100 IU/ml',
+            3: 'Amoxicillin 500mg',
+            4: 'Lipitor 10mg',
+            5: 'Covishield Vaccine',
+            6: 'Metformin 500mg',
+            7: 'Pantocid 40mg'
+          };
+          const mappedName = initialNames[b.medicineId];
+          return mappedName && mappedName.toLowerCase().trim() === selectedMed.name.toLowerCase().trim();
+        });
         const rackInfo = racks.find(r => r.id === selectedMed.rack);
         
         return (

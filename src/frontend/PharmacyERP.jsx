@@ -479,6 +479,14 @@ export default function PharmacyERP() {
               </select>
             </div>
 
+            {/* Create New Bill Button */}
+            <button
+              onClick={() => setActiveTab('billing')}
+              className="px-3.5 py-1.5 bg-[#013527] hover:bg-[#044434] text-white rounded-xl font-bold text-xs uppercase flex items-center gap-1.5 shadow transition cursor-pointer"
+            >
+              <ShoppingCart size={13} /> New Bill
+            </button>
+
             {/* Notification Bell */}
             <button
               onClick={() => setActiveTab('notifications')}

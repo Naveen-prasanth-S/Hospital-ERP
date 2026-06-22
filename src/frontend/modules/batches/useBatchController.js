@@ -41,7 +41,7 @@ export function useBatchController() {
     const nextId = batches.length > 0 ? Math.max(...batches.map(b => b.id)) + 1 : 1;
     const newBatch = {
       id: nextId,
-      medicineId: parseInt(batchMedicineId),
+      medicineId: isNaN(Number(batchMedicineId)) ? batchMedicineId : Number(batchMedicineId),
       batchNumber: batchNumber.trim(),
       expiryDate,
       stock: qty,
@@ -63,7 +63,7 @@ export function useBatchController() {
 
     if (window.confirm(`Are you sure you want to trigger a PRODUCT RECALL for Batch ${targetBatch.batchNumber}? This will lock the batch and remove all associated shelf stock.`)) {
       const recalledStock = targetBatch.stock;
-      const med = medicines.find(m => m.id === targetBatch.medicineId);
+      const med = medicines.find(m => String(m.id) === String(targetBatch.medicineId));
 
       // Lock the batch
       setBatches(batches.map(b => 

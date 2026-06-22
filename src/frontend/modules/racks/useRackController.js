@@ -1,12 +1,23 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useDB } from '../../db/DBContext';
+import axios from 'axios';
 
-/**
- * useRackController
- * MVC Controller hook for the Pharmacy Rack Management module.
- * Encapsulates all state management, derived data, and action handlers.
- * The View (RackView.jsx) consumes this hook and renders the UI.
- */
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+const getAuthHeader = () => {
+  const token = localStorage.getItem('pharmacy_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const initialRacks = [
+  { id: 'RACK-A', name: 'Rack A', code: 'A', type: 'Dry Storage', category: 'Tablets', maxCapacity: 500, location: 'Front Counter A', description: 'Primary tablets shelf', status: 'Active' },
+  { id: 'RACK-B', name: 'Rack B', code: 'B', type: 'Dry Storage', category: 'Syrups', maxCapacity: 400, location: 'Shelf Row B', description: 'Liquid bottles storage', status: 'Active' },
+  { id: 'RACK-C', name: 'Rack C', code: 'C', type: 'Dry Storage', category: 'Injections', maxCapacity: 300, location: 'Dispenser Desk C', description: 'Controlled injections space', status: 'Active' },
+  { id: 'RACK-D', name: 'Rack D', code: 'D', type: 'Dry Storage', category: 'Ointments', maxCapacity: 300, location: 'Rear Shelf D', description: 'Ointments and gels', status: 'Active' },
+  { id: 'RACK-COLD', name: 'Cold Rack', code: 'COLD', type: 'Refrigerated', category: 'Insulins / Vaccines', maxCapacity: 200, location: 'Cold Chain Freezer', description: 'Insulins & vaccine storage', status: 'Active' },
+  { id: 'RACK-WH', name: 'Warehouse Rack', code: 'WH', type: 'Bulk Storage', category: 'Warehouse Stock', maxCapacity: 1000, location: 'Back Warehouse', description: 'Excess inventory backup', status: 'Active' }
+];
+
 export function useRackController(role) {
   const { notifications: dbNotifications, setNotifications: setDbNotifications } = useDB();
 
@@ -19,60 +30,16 @@ export function useRackController(role) {
   const [activeModal, setActiveModal] = useState(null);
 
   // ──────────────────────────────────────────────────────────
-  // REACTIVE SEED DATA (Model layer)
+  // REACTIVE STATE (Synchronized with Backend)
   // ──────────────────────────────────────────────────────────
-  const [racks, setRacks] = useState([
-    { id: 'RACK-A', name: 'Rack A', code: 'A', type: 'Dry Storage', category: 'Tablets', maxCapacity: 500, location: 'Front Counter A', description: 'Primary tablets shelf', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-10' },
-    { id: 'RACK-B', name: 'Rack B', code: 'B', type: 'Dry Storage', category: 'Syrups', maxCapacity: 400, location: 'Shelf Row B', description: 'Liquid bottles storage', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-11' },
-    { id: 'RACK-C', name: 'Rack C', code: 'C', type: 'Dry Storage', category: 'Injections', maxCapacity: 300, location: 'Dispenser Desk C', description: 'Controlled injections space', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-12' },
-    { id: 'RACK-D', name: 'Rack D', code: 'D', type: 'Dry Storage', category: 'Ointments', maxCapacity: 300, location: 'Rear Shelf D', description: 'Ointments and gels', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-12' },
-    { id: 'RACK-COLD', name: 'Cold Rack', code: 'COLD', type: 'Refrigerated', category: 'Insulins / Vaccines', maxCapacity: 200, location: 'Cold Chain Freezer', description: 'Insulins & vaccine storage', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-13' },
-    { id: 'RACK-WH', name: 'Warehouse Rack', code: 'WH', type: 'Bulk Storage', category: 'Warehouse Stock', maxCapacity: 1000, location: 'Back Warehouse', description: 'Excess inventory backup', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-01' }
-  ]);
+  const [racks, setRacks] = useState([]);
+  const [compartments, setCompartments] = useState([]);
+  const [storedMedicines, setStoredMedicines] = useState([]);
+  const [transferHistory, setTransferHistory] = useState([]);
+  const [medicinesCatalog, setMedicinesCatalog] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const [compartments, setCompartments] = useState([
-    { id: 'COMP-A1', rackId: 'RACK-A', name: 'A1', category: 'Tablets', suitableType: 'Boxes', maxCapacity: 100, description: 'Shelf slot A1', status: 'Full', createdBy: 'Admin', createdDate: '2026-06-10' },
-    { id: 'COMP-A2', rackId: 'RACK-A', name: 'A2', category: 'Tablets', suitableType: 'Boxes', maxCapacity: 100, description: 'Shelf slot A2', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-10' },
-    { id: 'COMP-A3', rackId: 'RACK-A', name: 'A3', category: 'Tablets', suitableType: 'Boxes', maxCapacity: 100, description: 'Shelf slot A3', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-10' },
-    { id: 'COMP-A4', rackId: 'RACK-A', name: 'A4', category: 'Tablets', suitableType: 'Boxes', maxCapacity: 100, description: 'Shelf slot A4', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-10' },
-    { id: 'COMP-A5', rackId: 'RACK-A', name: 'A5', category: 'Tablets', suitableType: 'Boxes', maxCapacity: 100, description: 'Shelf slot A5', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-10' },
-    { id: 'COMP-B1', rackId: 'RACK-B', name: 'B1', category: 'Syrups', suitableType: 'Bottles', maxCapacity: 100, description: 'Liquid slot B1', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-11' },
-    { id: 'COMP-B2', rackId: 'RACK-B', name: 'B2', category: 'Syrups', suitableType: 'Bottles', maxCapacity: 100, description: 'Liquid slot B2', status: 'Full', createdBy: 'Admin', createdDate: '2026-06-11' },
-    { id: 'COMP-B3', rackId: 'RACK-B', name: 'B3', category: 'Syrups', suitableType: 'Bottles', maxCapacity: 100, description: 'Liquid slot B3', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-11' },
-    { id: 'COMP-C1', rackId: 'RACK-C', name: 'C1', category: 'Injections', suitableType: 'Vials', maxCapacity: 100, description: 'Injections slot C1', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-12' },
-    { id: 'COMP-D1', rackId: 'RACK-D', name: 'D1', category: 'Ointments', suitableType: 'Tubes', maxCapacity: 100, description: 'Ointment slot D1', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-12' },
-    { id: 'COMP-COLD1', rackId: 'RACK-COLD', name: 'Cold-1', category: 'Insulins', suitableType: 'Vials', maxCapacity: 100, description: 'Cold storage sub-rack 1', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-13' },
-    { id: 'COMP-COLD2', rackId: 'RACK-COLD', name: 'Cold-2', category: 'Vaccines', suitableType: 'Vials', maxCapacity: 100, description: 'Cold storage sub-rack 2', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-13' },
-    { id: 'COMP-WH1', rackId: 'RACK-WH', name: 'W-Bin1', category: 'Warehouse Stock', suitableType: 'Bulk Boxes', maxCapacity: 500, description: 'Bulk warehouse bin 1', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-01' },
-    { id: 'COMP-WH2', rackId: 'RACK-WH', name: 'W-Bin2', category: 'Warehouse Stock', suitableType: 'Bulk Boxes', maxCapacity: 500, description: 'Bulk warehouse bin 2', status: 'Active', createdBy: 'Admin', createdDate: '2026-06-01' }
-  ]);
-
-  const [storedMedicines, setStoredMedicines] = useState([
-    { id: 'MED-101', name: 'Calpol 650mg', brandName: 'Calpol', batchNumber: 'B-CALP42', quantity: 100, unit: 'Boxes', supplier: 'Apex Medical Supplies', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-A1' },
-    { id: 'MED-102', name: 'Amoxicillin 500mg', brandName: 'Novamox', batchNumber: 'B-AMX99', quantity: 30, unit: 'Boxes', supplier: 'Biocare Pharma', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-A2' },
-    { id: 'MED-103', name: 'Lipitor 10mg', brandName: 'Lipitor', batchNumber: 'B-LIP09', quantity: 60, unit: 'Boxes', supplier: 'Pfizer Ltd', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-B1' },
-    { id: 'MED-104', name: 'Pantocid 40mg', brandName: 'Pantocid', batchNumber: 'B-PAN88', quantity: 100, unit: 'Boxes', supplier: 'Sun Pharma', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-B2' },
-    { id: 'MED-105', name: 'Insulin Glargine', brandName: 'Lantus', batchNumber: 'B-INS20', quantity: 15, unit: 'Boxes', supplier: 'Sanofi India', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-COLD1' },
-    { id: 'MED-106', name: 'Covishield Vaccine', brandName: 'Covishield', batchNumber: 'B-COV55', quantity: 45, unit: 'Boxes', supplier: 'Serum Institute', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-COLD2' },
-    { id: 'MED-107', name: 'Narcotic Fentanyl', brandName: 'Fentanyl', batchNumber: 'B-FEN88', quantity: 20, unit: 'Boxes', supplier: 'Apex Medical Supplies', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-C1' },
-    { id: 'MED-109', name: 'Aspirin (Headache Relief)', brandName: 'Bayer', batchNumber: 'B-ASP99', quantity: 0, unit: 'Boxes', supplier: 'Bayer Pharma', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-A3' },
-    { id: 'MED-110', name: 'Ibuprofen (Migraine)', brandName: 'Advil', batchNumber: 'B-ADV02', quantity: 0, unit: 'Boxes', supplier: 'Pfizer Ltd', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-A4' },
-    { id: 'MED-111', name: 'Gastro-resistant Omeprazole', brandName: 'Omez', batchNumber: 'B-OMZ03', quantity: 0, unit: 'Boxes', supplier: 'Dr. Reddys', addedBy: 'Admin', addedDate: '2026-06-18', compartmentId: 'COMP-A5' },
-    { id: 'MED-101-WH', name: 'Calpol 650mg', brandName: 'Calpol', batchNumber: 'B-CALP99_WH', quantity: 350, unit: 'Boxes', supplier: 'Apex Medical Supplies', addedBy: 'Admin', addedDate: '2026-06-10', compartmentId: 'COMP-WH1' },
-    { id: 'MED-108', name: 'Metformin 500mg', brandName: 'Glycomet', batchNumber: 'B-MET301_WH', quantity: 250, unit: 'Boxes', supplier: 'USV Pharma', addedBy: 'Admin', addedDate: '2026-06-12', compartmentId: 'COMP-WH2' }
-  ]);
-
-  const [transferHistory, setTransferHistory] = useState([
-    { transactionId: 'TXN-001', transferType: 'Warehouse to Rack', source: 'Warehouse Storage (W-Bin1)', destination: 'Rack A (A1)', medicineName: 'Calpol 650mg', batchNumber: 'B-CALP42', quantity: 100, doneBy: 'Admin', dateTime: '2026-06-18 09:30 AM', status: 'Completed' },
-    { transactionId: 'TXN-002', transferType: 'Rack to Rack', source: 'Rack A (A1)', destination: 'Rack B (B2)', medicineName: 'Pantocid 40mg', batchNumber: 'B-PAN88', quantity: 50, doneBy: 'Admin', dateTime: '2026-06-18 10:15 AM', status: 'Completed' }
-  ]);
-
-  const [localNotifications, setLocalNotifications] = useState([
-    { id: 1, text: 'Rack A1 is full' },
-    { id: 2, text: 'Rack A2 has available space' },
-    { id: 3, text: 'Rack A created successfully' },
-    { id: 4, text: 'Capacity updated successfully' }
-  ]);
+  const [localNotifications, setLocalNotifications] = useState([]);
 
   // ──────────────────────────────────────────────────────────
   // HELPER UTILITIES
@@ -81,10 +48,6 @@ export function useRackController(role) {
     setLocalNotifications(prev => [{ id: Date.now(), text }, ...prev]);
   };
 
-  /**
-   * Push a notification to the global DB (Warehouse alert feed).
-   * Used when a stock request is raised from Rack Management.
-   */
   const pushGlobalNotification = (message, type = 'warning') => {
     const newNotif = {
       id: `NOTIF-${Date.now()}`,
@@ -112,6 +75,194 @@ export function useRackController(role) {
     const associatedComps = compartments.filter(c => c.rackId === rackId);
     return associatedComps.reduce((sum, c) => sum + c.maxCapacity, 0);
   };
+
+  // Fetch all database records
+  const fetchAllData = async () => {
+    setLoading(true);
+    try {
+      const [racksRes, transfersRes, medicinesRes] = await Promise.all([
+        axios.get(`${API_BASE_URL}/racks`, { headers: getAuthHeader() }),
+        axios.get(`${API_BASE_URL}/racks/transfers`, { headers: getAuthHeader() }),
+        axios.get(`${API_BASE_URL}/medicines`, { headers: getAuthHeader(), params: { limit: 1000 } })
+      ]);
+
+      let backendRacks = [];
+      if (racksRes.data && racksRes.data.success) {
+        backendRacks = racksRes.data.data || [];
+      }
+
+      // Automatically seed initial racks and compartments if the DB is empty
+      if (backendRacks.length === 0) {
+        console.log("Seeding default racks and compartments...");
+        for (const r of initialRacks) {
+          await axios.post(`${API_BASE_URL}/racks`, {
+            id: r.id,
+            name: r.name,
+            code: r.code,
+            type: r.type,
+            category: r.category,
+            capacity: r.maxCapacity,
+            location: r.location,
+            description: r.description,
+            status: r.status,
+            createdBy: 'Admin',
+            createdDate: new Date().toISOString().substring(0, 10)
+          }, { headers: getAuthHeader() });
+          
+          const compCount = r.id === 'RACK-WH' ? 2 : 5;
+          const compCapacity = Math.floor(r.maxCapacity / compCount);
+          for (let i = 1; i <= compCount; i++) {
+            const compName = r.id === 'RACK-WH' ? `W-Bin${i}` : `${r.code}${i}`;
+            const compId = r.id === 'RACK-WH' ? `COMP-WH${i}` : `COMP-${r.code.toUpperCase()}-${compName}`;
+            await axios.post(`${API_BASE_URL}/racks/${r.id}/compartments`, {
+              id: compId,
+              name: compName,
+              category: r.category,
+              suitableType: r.id === 'RACK-WH' ? 'Bulk Boxes' : (r.id === 'RACK-COLD' ? 'Vials' : (r.id === 'RACK-B' ? 'Bottles' : (r.id === 'RACK-D' ? 'Tubes' : 'Boxes'))),
+              maxCapacity: compCapacity,
+              description: `Automated slot ${compName}`,
+              status: 'Active',
+              createdBy: 'Admin',
+              createdDate: new Date().toISOString().substring(0, 10)
+            }, { headers: getAuthHeader() });
+          }
+        }
+        
+        // Seed default medicine stock allocations if catalog has medicines
+        const defaultMeds = [
+          { name: 'Calpol 650mg', brandName: 'Calpol', skuCode: 'SKU-CAL-001', batchNumber: 'B-CALP42', qty: 100, compId: 'COMP-A1', price: 32.50 },
+          { name: 'Amoxicillin 500mg', brandName: 'Novamox', skuCode: 'SKU-AMX-003', batchNumber: 'B-AMX99', qty: 30, compId: 'COMP-A2', price: 85.00 },
+          { name: 'Lipitor 10mg', brandName: 'Lipitor', skuCode: 'SKU-LIP-004', batchNumber: 'B-LIP09', qty: 60, compId: 'COMP-B1', price: 115.00 },
+          { name: 'Pantocid 40mg', brandName: 'Pantocid', skuCode: 'SKU-PAN-007', batchNumber: 'B-PAN88', qty: 100, compId: 'COMP-B2', price: 65.00 },
+          { name: 'Insulin Glargine', brandName: 'Lantus', skuCode: 'SKU-INS-002', batchNumber: 'B-INS20', qty: 15, compId: 'COMP-COLD1', price: 420.00 },
+          { name: 'Covishield Vaccine', brandName: 'Covishield', skuCode: 'SKU-COV-005', batchNumber: 'B-COV55', qty: 45, compId: 'COMP-COLD2', price: 780.00 }
+        ];
+
+        let dbMeds = medicinesRes.data?.data?.medicines || [];
+        // If DB has no medicines at all, create calpol etc.
+        if (dbMeds.length === 0) {
+          for (const m of defaultMeds) {
+            await axios.post(`${API_BASE_URL}/medicines`, {
+              medicineName: m.name,
+              brandName: m.brandName,
+              genericName: m.name,
+              pricePerPiece: m.price,
+              stockQuantity: m.qty,
+              skuCode: m.skuCode
+            }, { headers: getAuthHeader() });
+          }
+          // Reload medicines
+          const freshMedsRes = await axios.get(`${API_BASE_URL}/medicines`, { headers: getAuthHeader(), params: { limit: 1000 } });
+          dbMeds = freshMedsRes.data?.data?.medicines || [];
+        }
+
+        // Allocate default medicines to compartments
+        for (const m of defaultMeds) {
+          const medRecord = dbMeds.find(d => d.medicineName.toLowerCase() === m.name.toLowerCase());
+          if (medRecord) {
+            await axios.post(`${API_BASE_URL}/racks/allocate`, {
+              compartmentId: m.compId,
+              medicineId: medRecord.id,
+              qty: m.qty,
+              batchNumber: m.batchNumber
+            }, { headers: getAuthHeader() });
+          }
+        }
+
+        // Recurse to load freshly seeded data
+        return fetchAllData();
+      }
+
+      // 1. Map Racks
+      const mappedRacks = backendRacks.map(r => ({
+        id: r.id,
+        name: r.name,
+        code: r.code,
+        type: r.type || 'Dry Storage',
+        category: r.category || 'General',
+        maxCapacity: r.capacity,
+        location: r.location || 'Counter Area',
+        description: r.description || '',
+        status: r.status,
+        createdBy: r.createdBy || 'Admin',
+        createdDate: r.createdDate || r.createdAt?.substring(0, 10) || ''
+      }));
+      setRacks(mappedRacks);
+
+      // 2. Map Compartments
+      const allComps = [];
+      backendRacks.forEach(r => {
+        (r.compartments || []).forEach(c => {
+          allComps.push({
+            id: c.id,
+            rackId: c.rackId,
+            name: c.name,
+            category: c.category || 'General',
+            suitableType: c.suitableType || 'Boxes',
+            maxCapacity: c.maxCapacity,
+            description: c.description || '',
+            status: c.status,
+            createdBy: c.createdBy || 'Admin',
+            createdDate: c.createdDate || c.createdAt?.substring(0, 10) || ''
+          });
+        });
+      });
+      setCompartments(allComps);
+
+      // 3. Map Stored Medicines
+      const allMeds = [];
+      backendRacks.forEach(r => {
+        (r.compartments || []).forEach(c => {
+          (c.medicineLocations || []).forEach(ml => {
+            allMeds.push({
+              id: ml.medicineId,
+              name: ml.medicine?.medicineName || 'Unknown Medicine',
+              brandName: ml.medicine?.brandName || ml.medicine?.medicineName || 'N/A',
+              batchNumber: ml.batchNumber || 'B-GENERIC',
+              quantity: ml.qty,
+              unit: r.id === 'RACK-COLD' ? 'Vials' : 'Boxes',
+              supplier: ml.medicine?.supplierId || 'Generic Supplier',
+              addedBy: 'Admin',
+              addedDate: ml.createdAt?.substring(0, 10) || '',
+              compartmentId: c.id
+            });
+          });
+        });
+      });
+      setStoredMedicines(allMeds);
+
+      // 4. Map Transfer history
+      if (transfersRes.data && transfersRes.data.success) {
+        const transfers = transfersRes.data.data || [];
+        setTransferHistory(transfers.map(t => ({
+          transactionId: t.id,
+          transferType: t.transferType,
+          source: t.fromLocation,
+          destination: t.toRack,
+          medicineName: t.medicineName || 'Unknown Medicine',
+          batchNumber: t.batchNumber || 'N/A',
+          quantity: t.qty,
+          doneBy: t.transferredBy || 'Admin',
+          dateTime: t.createdAt ? new Date(t.createdAt).toLocaleString() : '',
+          status: t.status || 'Completed'
+        })));
+      }
+
+      // Save medicines list to catalog lookup state
+      if (medicinesRes.data && medicinesRes.data.success) {
+        setMedicinesCatalog(medicinesRes.data.data.medicines || []);
+      }
+
+    } catch (err) {
+      console.error('Failed to fetch backend racks database data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllData();
+  }, []);
 
   // ──────────────────────────────────────────────────────────
   // DERIVED STATISTICS & ANALYTICS
@@ -148,39 +299,61 @@ export function useRackController(role) {
   const [rackDescInput, setRackDescInput] = useState('');
   const [rackStatusInput, setRackStatusInput] = useState('Active');
 
-  const submitNewRack = (e) => {
+  const submitNewRack = async (e) => {
     e.preventDefault();
     if (!rackNameInput.trim() || !rackCodeInput.trim()) return;
     const targetId = `RACK-${rackCodeInput.trim().toUpperCase()}`;
-    const newRack = {
-      id: targetId, name: rackNameInput.trim(), code: rackCodeInput.trim().toUpperCase(),
-      type: rackTypeInput, category: rackCatInput || 'General',
-      maxCapacity: parseInt(rackCapInput) || 500,
-      location: rackLocationInput || 'Counter Area',
-      description: rackDescInput || 'General Storage Rack',
-      status: rackStatusInput, createdBy: role || 'Admin',
-      createdDate: new Date().toISOString().substring(0, 10)
-    };
-    const compCount = parseInt(rackCompCountInput) || 5;
-    const compCapacity = Math.floor(newRack.maxCapacity / compCount);
-    const newComps = [];
-    for (let i = 1; i <= compCount; i++) {
-      const compName = `${newRack.code}${i}`;
-      newComps.push({
-        id: `COMP-${newRack.code.toUpperCase()}-${compName}`,
-        rackId: targetId, name: compName, category: newRack.category,
-        suitableType: 'Boxes', maxCapacity: compCapacity,
-        description: `Automated slot ${compName}`, status: 'Active',
-        createdBy: role || 'Admin', createdDate: new Date().toISOString().substring(0, 10)
+    
+    try {
+      const payload = {
+        id: targetId,
+        name: rackNameInput.trim(),
+        code: rackCodeInput.trim().toUpperCase(),
+        type: rackTypeInput,
+        category: rackCatInput || 'General',
+        capacity: parseInt(rackCapInput) || 500,
+        location: rackLocationInput || 'Counter Area',
+        description: rackDescInput || '',
+        status: rackStatusInput,
+        createdBy: role || 'Admin',
+        createdDate: new Date().toISOString().substring(0, 10)
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/racks`, payload, {
+        headers: getAuthHeader()
       });
+
+      if (response.data && response.data.success) {
+        const compCount = parseInt(rackCompCountInput) || 5;
+        const compCapacity = Math.floor(payload.maxCapacity / compCount);
+        
+        for (let i = 1; i <= compCount; i++) {
+          const compName = `${payload.code}${i}`;
+          await axios.post(`${API_BASE_URL}/racks/${targetId}/compartments`, {
+            id: `COMP-${payload.code.toUpperCase()}-${compName}`,
+            name: compName,
+            category: payload.category,
+            suitableType: 'Boxes',
+            maxCapacity: compCapacity,
+            description: `Automated slot ${compName}`,
+            status: 'Active',
+            createdBy: role || 'Admin',
+            createdDate: new Date().toISOString().substring(0, 10)
+          }, { headers: getAuthHeader() });
+        }
+
+        addNotification(`Rack ${payload.name} created successfully`);
+        addNotification('Capacity updated successfully');
+        setActiveModal(null);
+        setRackNameInput(''); setRackCodeInput(''); setRackCatInput('');
+        setRackLocationInput(''); setRackDescInput(''); setRackCompCountInput('5');
+        
+        await fetchAllData();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to create new rack.');
     }
-    setRacks(prev => [...prev, newRack]);
-    setCompartments(prev => [...prev, ...newComps]);
-    addNotification(`Rack ${newRack.name} created successfully`);
-    addNotification('Capacity updated successfully');
-    setActiveModal(null);
-    setRackNameInput(''); setRackCodeInput(''); setRackCatInput('');
-    setRackLocationInput(''); setRackDescInput(''); setRackCompCountInput('5');
   };
 
   // ──────────────────────────────────────────────────────────
@@ -193,23 +366,40 @@ export function useRackController(role) {
   const [compDescInput, setCompDescInput] = useState('');
   const [compStatusInput, setCompStatusInput] = useState('Active');
 
-  const submitNewCompartment = (e) => {
+  const submitNewCompartment = async (e) => {
     e.preventDefault();
     if (!compNameInput.trim()) return;
     const genCompId = `COMP-${activeRack.code.toUpperCase()}-${compNameInput.trim().toUpperCase()}`;
-    const newComp = {
-      id: genCompId, rackId: selectedRackId, name: compNameInput.trim(),
-      category: compCatInput || 'General', suitableType: compTypeInput,
-      maxCapacity: parseInt(compCapInput) || 100,
-      description: compDescInput || 'Shelf Partition Sub-Rack',
-      status: compStatusInput, createdBy: role || 'Admin',
-      createdDate: new Date().toISOString().substring(0, 10)
-    };
-    setCompartments(prev => [...prev, newComp]);
-    addNotification(`${newComp.name} sub-rack added successfully`);
-    addNotification('Capacity updated successfully');
-    setActiveModal(null);
-    setCompNameInput(''); setCompCatInput(''); setCompDescInput('');
+    
+    try {
+      const payload = {
+        id: genCompId,
+        name: compNameInput.trim(),
+        category: compCatInput || 'General',
+        suitableType: compTypeInput,
+        maxCapacity: parseInt(compCapInput) || 100,
+        description: compDescInput || 'Shelf Partition Sub-Rack',
+        status: compStatusInput,
+        createdBy: role || 'Admin',
+        createdDate: new Date().toISOString().substring(0, 10)
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/racks/${selectedRackId}/compartments`, payload, {
+        headers: getAuthHeader()
+      });
+
+      if (response.data && response.data.success) {
+        addNotification(`${payload.name} sub-rack added successfully`);
+        addNotification('Capacity updated successfully');
+        setActiveModal(null);
+        setCompNameInput(''); setCompCatInput(''); setCompDescInput('');
+        
+        await fetchAllData();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to create new compartment.');
+    }
   };
 
   // ──────────────────────────────────────────────────────────
@@ -222,7 +412,7 @@ export function useRackController(role) {
   const [medUnitInput, setMedUnitInput] = useState('Boxes');
   const [medSupplierInput, setMedSupplierInput] = useState('');
 
-  const submitAddMedicine = (e) => {
+  const submitAddMedicine = async (e) => {
     e.preventDefault();
     if (!medNameInput.trim() || !medBatchInput.trim()) return;
     const qtyVal = parseInt(medQtyInput) || 10;
@@ -230,32 +420,56 @@ export function useRackController(role) {
       alert(`Capacity exceeded! Maximum allowed space left: ${activeCompartment.maxCapacity - activeCompartmentUsage} units.`);
       return;
     }
-    const newMed = {
-      id: `MED-${Date.now().toString().slice(-3)}`,
-      name: medNameInput.trim(),
-      brandName: medBrandInput.trim() || medNameInput.trim(),
-      batchNumber: medBatchInput.trim().toUpperCase(),
-      quantity: qtyVal, unit: medUnitInput,
-      supplier: medSupplierInput || 'Generic Supplier',
-      addedBy: role || 'Admin',
-      addedDate: new Date().toISOString().substring(0, 10),
-      compartmentId: selectedCompId
-    };
-    setStoredMedicines(prev => [...prev, newMed]);
-    setCompartments(prev => prev.map(c => {
-      if (c.id === selectedCompId) {
-        const nextUsage = getCompartmentUsage(selectedCompId) + qtyVal;
-        return { ...c, status: nextUsage >= c.maxCapacity ? 'Full' : 'Active' };
+
+    try {
+      let targetMedId = null;
+      const matchedMed = medicinesCatalog.find(
+        m => m.medicineName.toLowerCase() === medNameInput.trim().toLowerCase() ||
+             m.brandName?.toLowerCase() === medNameInput.trim().toLowerCase()
+      );
+
+      if (matchedMed) {
+        targetMedId = matchedMed.id;
+      } else {
+        const newMedRes = await axios.post(`${API_BASE_URL}/medicines`, {
+          medicineName: medNameInput.trim(),
+          brandName: medBrandInput.trim() || medNameInput.trim(),
+          genericName: medNameInput.trim(),
+          pricePerPiece: 10.00,
+          stockQuantity: qtyVal,
+          skuCode: `SKU-${medNameInput.trim().slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`
+        }, { headers: getAuthHeader() });
+        
+        if (newMedRes.data && newMedRes.data.success) {
+          targetMedId = newMedRes.data.data.id;
+        } else {
+          alert('Failed to register medicine in catalog.');
+          return;
+        }
       }
-      return c;
-    }));
-    addNotification(`Medicine successfully allocated: ${newMed.name} to ${activeCompartment.name}`);
-    addNotification('Capacity updated successfully');
-    if (activeCompartmentUsage + qtyVal >= activeCompartment.maxCapacity) {
-      addNotification(`Rack ${activeCompartment.name} is full`);
+
+      const response = await axios.post(`${API_BASE_URL}/racks/allocate`, {
+        compartmentId: selectedCompId,
+        medicineId: targetMedId,
+        qty: qtyVal,
+        batchNumber: medBatchInput.trim().toUpperCase()
+      }, { headers: getAuthHeader() });
+
+      if (response.data && response.data.success) {
+        addNotification(`Medicine successfully allocated: ${medNameInput.trim()} to ${activeCompartment.name}`);
+        addNotification('Capacity updated successfully');
+        if (activeCompartmentUsage + qtyVal >= activeCompartment.maxCapacity) {
+          addNotification(`Rack ${activeCompartment.name} is full`);
+        }
+        setActiveModal(null);
+        setMedNameInput(''); setMedBrandInput(''); setMedBatchInput(''); setMedSupplierInput('');
+        
+        await fetchAllData();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to allocate medicine.');
     }
-    setActiveModal(null);
-    setMedNameInput(''); setMedBrandInput(''); setMedBatchInput(''); setMedSupplierInput('');
   };
 
   // ──────────────────────────────────────────────────────────
@@ -286,14 +500,13 @@ export function useRackController(role) {
     else { setXMedName(''); setXBatch(''); }
   };
 
-  const submitRackToRack = (e) => {
+  const submitRackToRack = async (e) => {
     e.preventDefault();
     const qtyVal = parseInt(xQty);
     const sourceComp = compartments.find(c => c.id === xFromComp);
     const destComp = compartments.find(c => c.id === xToComp);
-    const sourceRackObj = racks.find(r => r.id === xFromRack);
-    const destRackObj = racks.find(r => r.id === xToRack);
     if (!sourceComp || !destComp || !xMedName.trim() || isNaN(qtyVal) || qtyVal <= 0) return;
+    
     const sourceMed = storedMedicines.find(m => m.compartmentId === xFromComp && m.name === xMedName);
     if (!sourceMed || sourceMed.quantity < qtyVal) {
       alert(`Insufficient stock. Available in ${sourceComp.name}: ${sourceMed ? sourceMed.quantity : 0} units.`); return;
@@ -302,72 +515,88 @@ export function useRackController(role) {
     if (destUsage + qtyVal > destComp.maxCapacity) {
       alert(`Destination capacity exceeded. Space available: ${destComp.maxCapacity - destUsage} units.`); return;
     }
-    setStoredMedicines(prev => prev.map(m => m.compartmentId === xFromComp && m.name === xMedName ? { ...m, quantity: m.quantity - qtyVal } : m).filter(m => m.quantity > 0));
-    setStoredMedicines(prev => {
-      const exists = prev.find(m => m.compartmentId === xToComp && m.name === xMedName);
-      if (exists) return prev.map(m => m.compartmentId === xToComp && m.name === xMedName ? { ...m, quantity: m.quantity + qtyVal } : m);
-      return [...prev, { id: `MED-${Date.now().toString().slice(-3)}`, name: sourceMed.name, brandName: sourceMed.brandName, batchNumber: sourceMed.batchNumber || xBatch || 'B-GENERIC', quantity: qtyVal, unit: sourceMed.unit, supplier: sourceMed.supplier, addedBy: role || 'Admin', addedDate: new Date().toISOString().substring(0, 10), compartmentId: xToComp }];
-    });
-    setCompartments(prev => prev.map(c => {
-      if (c.id === xFromComp) return { ...c, status: 'Active' };
-      if (c.id === xToComp) { const nextUsage = getCompartmentUsage(xToComp) + qtyVal; return { ...c, status: nextUsage >= c.maxCapacity ? 'Full' : 'Active' }; }
-      return c;
-    }));
-    const newTxn = {
-      transactionId: `TXN-RR-${Date.now().toString().slice(-3)}`,
-      transferType: 'Rack to Rack',
-      source: `${sourceRackObj?.name} (${sourceComp.name})`,
-      destination: `${destRackObj?.name} (${destComp.name})`,
-      medicineName: xMedName, batchNumber: sourceMed.batchNumber || 'B-GENERIC',
-      quantity: qtyVal, doneBy: role || 'Admin',
-      dateTime: new Date().toISOString().replace('T', ' ').substring(0, 16), status: 'Completed'
-    };
-    setTransferHistory(prev => [newTxn, ...prev]);
-    addNotification('Stock transferred successfully');
-    addNotification(`Stock moved from ${sourceComp.name} to ${destComp.name}`);
-    addNotification('Capacity updated successfully');
-    if (getCompartmentUsage(xToComp) + qtyVal >= destComp.maxCapacity) addNotification(`Rack ${destComp.name} is full`);
-    setActiveModal(null);
+
+    try {
+      const payload = {
+        sourceCompId: xFromComp,
+        destCompId: xToComp,
+        medicineId: sourceMed.id,
+        medicineName: xMedName,
+        qty: qtyVal,
+        transferredBy: role || 'Admin',
+        batchNumber: sourceMed.batchNumber || 'B-GENERIC',
+        remarks: xRemarks.trim() || 'N/A',
+        transferType: 'Rack to Rack'
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/racks/transfer`, payload, {
+        headers: getAuthHeader()
+      });
+
+      if (response.data && response.data.success) {
+        addNotification('Stock transferred successfully');
+        addNotification(`Stock moved from ${sourceComp.name} to ${destComp.name}`);
+        addNotification('Capacity updated successfully');
+        setActiveModal(null);
+        
+        await fetchAllData();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to perform transfer.');
+    }
   };
 
-  const submitRackToWarehouse = (e) => {
+  const submitRackToWarehouse = async (e) => {
     e.preventDefault();
     const qtyVal = parseInt(xQty);
     const sourceComp = compartments.find(c => c.id === xFromComp);
-    const sourceRackObj = racks.find(r => r.id === xFromRack);
     const whComp = compartments.find(c => c.id === xWHName);
     if (!sourceComp || !xMedName.trim() || isNaN(qtyVal) || qtyVal <= 0 || !whComp) return;
+    
     const sourceMed = storedMedicines.find(m => m.compartmentId === xFromComp && m.name === xMedName);
     if (!sourceMed || sourceMed.quantity < qtyVal) {
       alert(`Insufficient stock. Available in ${sourceComp.name}: ${sourceMed ? sourceMed.quantity : 0} units.`); return;
     }
-    setStoredMedicines(prev => prev.map(m => m.compartmentId === xFromComp && m.name === xMedName ? { ...m, quantity: m.quantity - qtyVal } : m).filter(m => m.quantity > 0));
-    setStoredMedicines(prev => {
-      const exists = prev.find(m => m.compartmentId === xWHName && m.name === xMedName);
-      if (exists) return prev.map(m => m.compartmentId === xWHName && m.name === xMedName ? { ...m, quantity: m.quantity + qtyVal } : m);
-      return [...prev, { id: `MED-${Date.now().toString().slice(-3)}`, name: sourceMed.name, brandName: sourceMed.brandName, batchNumber: sourceMed.batchNumber, quantity: qtyVal, unit: sourceMed.unit, supplier: sourceMed.supplier, addedBy: role || 'Admin', addedDate: new Date().toISOString().substring(0, 10), compartmentId: xWHName }];
-    });
-    setCompartments(prev => prev.map(c => c.id === xFromComp ? { ...c, status: 'Active' } : c));
-    const newTxn = {
-      transactionId: `TXN-RW-${Date.now().toString().slice(-3)}`, transferType: 'Rack to Warehouse',
-      source: `${sourceRackObj?.name} (${sourceComp.name})`, destination: `Warehouse Storage (${whComp.name})`,
-      medicineName: xMedName, batchNumber: sourceMed.batchNumber, quantity: qtyVal,
-      doneBy: role || 'Admin', dateTime: new Date().toISOString().replace('T', ' ').substring(0, 16), status: 'Completed'
-    };
-    setTransferHistory(prev => [newTxn, ...prev]);
-    addNotification('Stock moved to warehouse successfully');
-    addNotification(`Stock moved from ${sourceComp.name} to Warehouse`);
-    addNotification('Capacity updated successfully');
-    setActiveModal(null);
+
+    try {
+      const payload = {
+        sourceCompId: xFromComp,
+        destCompId: xWHName,
+        medicineId: sourceMed.id,
+        medicineName: xMedName,
+        qty: qtyVal,
+        transferredBy: role || 'Admin',
+        batchNumber: sourceMed.batchNumber || 'B-GENERIC',
+        remarks: xRemarks.trim() || 'N/A',
+        transferType: 'Rack to Warehouse'
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/racks/transfer`, payload, {
+        headers: getAuthHeader()
+      });
+
+      if (response.data && response.data.success) {
+        addNotification('Stock moved to warehouse successfully');
+        addNotification(`Stock moved from ${sourceComp.name} to Warehouse`);
+        addNotification('Capacity updated successfully');
+        setActiveModal(null);
+        
+        await fetchAllData();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to perform transfer.');
+    }
   };
 
-  const submitWarehouseToRack = (e) => {
+  const submitWarehouseToRack = async (e) => {
     e.preventDefault();
     const qtyVal = parseInt(xQty);
     const destComp = compartments.find(c => c.id === xToComp);
-    const destRackObj = racks.find(r => r.id === xToRack);
     const whComp = compartments.find(c => c.id === xWHName);
     if (!destComp || !xMedName.trim() || isNaN(qtyVal) || qtyVal <= 0 || !whComp) return;
+    
     const sourceMed = storedMedicines.find(m => m.compartmentId === xWHName && m.name === xMedName);
     if (!sourceMed || sourceMed.quantity < qtyVal) {
       alert(`Insufficient stock in warehouse sub-rack. Available: ${sourceMed ? sourceMed.quantity : 0} units.`); return;
@@ -376,28 +605,36 @@ export function useRackController(role) {
     if (destUsage + qtyVal > destComp.maxCapacity) {
       alert(`Destination capacity exceeded. Space available: ${destComp.maxCapacity - destUsage} units.`); return;
     }
-    setStoredMedicines(prev => prev.map(m => m.compartmentId === xWHName && m.name === xMedName ? { ...m, quantity: m.quantity - qtyVal } : m).filter(m => m.quantity > 0));
-    setStoredMedicines(prev => {
-      const exists = prev.find(m => m.compartmentId === xToComp && m.name === xMedName);
-      if (exists) return prev.map(m => m.compartmentId === xToComp && m.name === xMedName ? { ...m, quantity: m.quantity + qtyVal } : m);
-      return [...prev, { id: `MED-${Date.now().toString().slice(-3)}`, name: sourceMed.name, brandName: sourceMed.brandName, batchNumber: sourceMed.batchNumber, quantity: qtyVal, unit: sourceMed.unit, supplier: sourceMed.supplier, addedBy: role || 'Admin', addedDate: new Date().toISOString().substring(0, 10), compartmentId: xToComp }];
-    });
-    setCompartments(prev => prev.map(c => {
-      if (c.id === xToComp) { const nextUsage = getCompartmentUsage(xToComp) + qtyVal; return { ...c, status: nextUsage >= c.maxCapacity ? 'Full' : 'Active' }; }
-      return c;
-    }));
-    const newTxn = {
-      transactionId: `TXN-WR-${Date.now().toString().slice(-3)}`, transferType: 'Warehouse to Rack',
-      source: `Warehouse Storage (${whComp.name})`, destination: `${destRackObj?.name} (${destComp.name})`,
-      medicineName: xMedName, batchNumber: sourceMed.batchNumber, quantity: qtyVal,
-      doneBy: role || 'Admin', dateTime: new Date().toISOString().replace('T', ' ').substring(0, 16), status: 'Completed'
-    };
-    setTransferHistory(prev => [newTxn, ...prev]);
-    addNotification('Stock moved from warehouse to rack successfully');
-    addNotification(`Stock moved from Warehouse to ${destComp.name}`);
-    addNotification('Capacity updated successfully');
-    if (getCompartmentUsage(xToComp) + qtyVal >= destComp.maxCapacity) addNotification(`Rack ${destComp.name} is full`);
-    setActiveModal(null);
+
+    try {
+      const payload = {
+        sourceCompId: xWHName,
+        destCompId: xToComp,
+        medicineId: sourceMed.id,
+        medicineName: xMedName,
+        qty: qtyVal,
+        transferredBy: role || 'Admin',
+        batchNumber: sourceMed.batchNumber || 'B-GENERIC',
+        remarks: xRemarks.trim() || 'N/A',
+        transferType: 'Warehouse to Rack'
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/racks/transfer`, payload, {
+        headers: getAuthHeader()
+      });
+
+      if (response.data && response.data.success) {
+        addNotification('Stock moved from warehouse to rack successfully');
+        addNotification(`Stock moved from Warehouse to ${destComp.name}`);
+        addNotification('Capacity updated successfully');
+        setActiveModal(null);
+        
+        await fetchAllData();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to perform transfer.');
+    }
   };
 
   // ──────────────────────────────────────────────────────────
@@ -417,13 +654,10 @@ export function useRackController(role) {
     const rackLabel = compartments.find(c => c.id === reqRackId)?.name || reqRackId;
     const message = `📦 Stock Request: Rack [${rackLabel}] requested ${qtyVal} units of "${reqMedName.trim()}" from Warehouse. Reason: ${reqReason.trim() || 'Low stock'}`;
 
-    // Push to global DB notifications — visible in Warehouse Alert Feed
     pushGlobalNotification(message, 'warning');
-
-    // Add local rack notification too
     addNotification(`Stock request sent: ${qtyVal} units of ${reqMedName.trim()}`);
 
-    // Log the transfer history as a pending request
+    // Create a local entry to represent the pending request in history
     const newTxn = {
       transactionId: `TXN-REQ-${Date.now().toString().slice(-4)}`,
       transferType: 'Stock Request to Warehouse',
@@ -433,7 +667,7 @@ export function useRackController(role) {
       batchNumber: 'PENDING',
       quantity: qtyVal,
       doneBy: role || 'Admin',
-      dateTime: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      dateTime: new Date().toLocaleString(),
       status: 'Pending Approval'
     };
     setTransferHistory(prev => [newTxn, ...prev]);
@@ -469,32 +703,32 @@ export function useRackController(role) {
   // EXPOSED INTERFACE
   // ──────────────────────────────────────────────────────────
   return {
-    // View state
     viewState, setViewState, selectedRackId, setSelectedRackId,
     selectedCompId, setSelectedCompId, activeModal, setActiveModal,
-    // Data
     racks, compartments, storedMedicines, transferHistory, localNotifications,
-    // Derived
     dashboardStats, activeRack, activeCompartments, activeCompartment,
     activeCompartmentUsage, activeCompartmentMeds, filteredHistory,
-    // Helpers
     getCompartmentUsage, getRackUsage, getRackTotalCapacity, addNotification,
+    
     // New Rack form
     rackNameInput, setRackNameInput, rackCodeInput, setRackCodeInput,
     rackTypeInput, setRackTypeInput, rackCatInput, setRackCatInput,
     rackCapInput, setRackCapInput, rackCompCountInput, setRackCompCountInput,
     rackLocationInput, setRackLocationInput, rackDescInput, setRackDescInput,
     rackStatusInput, setRackStatusInput, submitNewRack,
+    
     // New Compartment form
     compNameInput, setCompNameInput, compCatInput, setCompCatInput,
     compTypeInput, setCompTypeInput, compCapInput, setCompCapInput,
     compDescInput, setCompDescInput, compStatusInput, setCompStatusInput,
     submitNewCompartment,
+    
     // Add Medicine form
     medNameInput, setMedNameInput, medBrandInput, setMedBrandInput,
     medBatchInput, setMedBatchInput, medQtyInput, setMedQtyInput,
     medUnitInput, setMedUnitInput, medSupplierInput, setMedSupplierInput,
     submitAddMedicine,
+    
     // Transfer forms
     xFromRack, setXFromRack, xFromComp, setXFromComp,
     xToRack, setXToRack, xToComp, setXToComp,
@@ -503,13 +737,16 @@ export function useRackController(role) {
     xReason, setXReason,
     handleSourceCompChange, handleWHCompChange,
     submitRackToRack, submitRackToWarehouse, submitWarehouseToRack,
+    
     // Stock Request from Warehouse
     reqMedName, setReqMedName, reqQty, setReqQty,
     reqReason, setReqReason, reqRackId, setReqRackId,
     submitStockRequest,
+    
     // Ledger filters
     filterType, setFilterType, filterFromRack, setFilterFromRack,
     filterToRack, setFilterToRack, filterMedName, setFilterMedName,
-    filterDate, setFilterDate, filterStatus, setFilterStatus
+    filterDate, setFilterDate, filterStatus, setFilterStatus,
+    loading
   };
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { 
-  BarChart3, AlertCircle, ShieldAlert, AlertTriangle, Package, ArrowRight
+  BarChart3, AlertCircle, ShieldAlert, AlertTriangle, Package, ArrowRight, ShoppingCart
 } from 'lucide-react';
 import { useDashboardController } from './useDashboardController';
 
@@ -51,20 +51,22 @@ export default function DashboardView({ role, setActiveTab }) {
               </button>
             </>
           ) : (
-            <>
-              <button 
-                onClick={() => setActiveTab('billing')}
-                className="px-4 py-2.5 bg-white text-blue-800 rounded-xl text-xs font-bold shadow-md hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
-              >
-                Create New Bill
-              </button>
+            <div className="flex items-center gap-2">
+              {(role === 'Admin' || role === 'Pharmacy Manager' || role === 'Billing Staff' || role === 'Pharmacist') && (
+                <button 
+                  onClick={() => setActiveTab('billing')}
+                  className="px-4 py-2.5 bg-white text-emerald-950 hover:bg-emerald-50 rounded-xl text-xs font-black shadow-md active:scale-[0.99] transition cursor-pointer flex items-center gap-1.5"
+                >
+                  <ShoppingCart size={13} className="text-emerald-700" /> New Bill
+                </button>
+              )}
               <button 
                 onClick={handleRackReallocationSimulation}
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold shadow-md active:scale-[0.99] transition cursor-pointer"
               >
                 Test Shelf Full Alarm
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>
