@@ -13,6 +13,9 @@ router.post('/invoices', supplierController.createInvoice);
 router.get('/payments', supplierController.getPayments);
 router.post('/payments', supplierController.createPayment);
 router.get('/ledger', supplierController.getLedger);
+router.get('/purchase-orders', supplierController.getPurchaseOrders);
+router.post('/purchase-orders', supplierController.createPurchaseOrder);
+router.put('/purchase-orders/:id/status', supplierController.updatePurchaseOrderStatus);
 
 router.get('/', supplierController.getAll);
 router.get('/:id', supplierController.getById);

@@ -155,5 +155,18 @@ export const supplierService = {
 
   getLedger: async () => {
     return supplierRepository.findAllLedgerEntries();
+  },
+
+  // Purchase Orders
+  getPurchaseOrders: async () => {
+    return supplierRepository.findAllPurchaseOrders();
+  },
+
+  createPurchaseOrder: async (data) => {
+    return supplierRepository.createPurchaseOrder(data);
+  },
+
+  updatePurchaseOrderStatus: async (id, status) => {
+    return supplierRepository.updatePurchaseOrderStatus(id, status);
   }
 };

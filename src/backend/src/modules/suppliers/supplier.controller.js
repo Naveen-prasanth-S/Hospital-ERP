@@ -93,5 +93,28 @@ export const supplierController = {
       const data = await supplierService.getLedger();
       res.json({ success: true, data });
     } catch (err) { next(err); }
+  },
+
+  // Purchase Orders
+  getPurchaseOrders: async (req, res, next) => {
+    try {
+      const data = await supplierService.getPurchaseOrders();
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  },
+
+  createPurchaseOrder: async (req, res, next) => {
+    try {
+      const data = await supplierService.createPurchaseOrder(req.body);
+      res.status(201).json({ success: true, data, message: 'Purchase Order created successfully' });
+    } catch (err) { next(err); }
+  },
+
+  updatePurchaseOrderStatus: async (req, res, next) => {
+    try {
+      const { status } = req.body;
+      const data = await supplierService.updatePurchaseOrderStatus(req.params.id, status);
+      res.json({ success: true, data, message: `Purchase Order status updated to ${status}` });
+    } catch (err) { next(err); }
   }
 };

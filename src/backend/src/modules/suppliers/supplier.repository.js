@@ -104,5 +104,47 @@ export const supplierRepository = {
 
   createLedgerEntry: async (data) => {
     return prisma.supplierLedger.create({ data });
+  },
+
+  // Purchase Orders
+  findAllPurchaseOrders: async () => {
+    return prisma.purchaseOrder.findMany({
+      include: {
+        items: true,
+        supplier: true
+      },
+      orderBy: { orderDate: 'desc' }
+    });
+  },
+
+  createPurchaseOrder: async (data) => {
+    return prisma.purchaseOrder.create({
+      data: {
+        supplierId: data.supplierId,
+        prId: data.prId || null,
+        total: data.total,
+        status: data.status || 'Draft',
+        createdBy: data.createdBy || 'Admin',
+        items: {
+          create: data.items.map(item => ({
+            medicineId: item.medicineId,
+            medicineName: item.medicineName,
+            qty: parseInt(item.qty),
+            unitPrice: item.unitPrice,
+            total: item.total
+          }))
+        }
+      },
+      include: {
+        items: true
+      }
+    });
+  },
+
+  updatePurchaseOrderStatus: async (id, status) => {
+    return prisma.purchaseOrder.update({
+      where: { id },
+      data: { status }
+    });
   }
 };

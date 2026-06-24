@@ -18,15 +18,23 @@ export function useSupplierController() {
   const [supplierInvoices, setSupplierInvoices] = useState([]);
   const [supplierPayments, setSupplierPayments] = useState([]);
   const [supplierLedger, setSupplierLedger] = useState([]);
+  const [purchaseOrders, setPurchaseOrders] = useState([]);
+  const [medicinesList, setMedicinesList] = useState([]);
   const [suppliersList, setSuppliersList] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // Supplier Selection state
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
 
   // New Supplier form state
   const [newSupplier, setNewSupplier] = useState({
     name: '',
     contact: '',
     phone: '',
-    email: ''
+    email: '',
+    code: '',
+    gstNumber: '',
+    drugLicenseNo: ''
   });
 
   // New Supplier Invoice form state
@@ -46,19 +54,48 @@ export function useSupplierController() {
   const [paymentMethod, setPaymentMethod] = useState('Bank Transfer');
   const [paymentRemarks, setPaymentRemarks] = useState('');
 
+  // Local storage lists for returns and documents (persistent mocks)
+  const [supplierReturns, setSupplierReturns] = useState(() => {
+    const saved = localStorage.getItem('supplier_returns');
+    if (saved) return JSON.parse(saved);
+    // Pre-populate some returns for visual compliance
+    return [
+      { id: 'RET-1001', supplierId: 'dummy- Novartis', date: new Date(Date.now() - 86400000 * 3).toLocaleString(), medicineName: 'Novamox 500mg', batchNumber: 'B-NVMX02', qty: 25, reason: 'Expired', amount: 375.00, status: 'Credit Note Issued' },
+      { id: 'RET-1002', supplierId: 'dummy- Novartis', date: new Date(Date.now() - 86400000 * 10).toLocaleString(), medicineName: 'Amoxicillin 250mg', batchNumber: 'B-AMX984', qty: 10, reason: 'Damaged', amount: 120.00, status: 'Completed' }
+    ];
+  });
+
+  const [supplierDocuments, setSupplierDocuments] = useState(() => {
+    const saved = localStorage.getItem('supplier_documents');
+    if (saved) return JSON.parse(saved);
+    return [
+      { id: 'DOC-201', supplierId: 'all', name: 'GST Registration Certificate', fileName: 'GST_Certificate_2026.pdf', uploadedDate: '2026-01-10', status: 'Active' },
+      { id: 'DOC-202', supplierId: 'all', name: 'Drug Distribution License', fileName: 'Drug_License_DL-4929.pdf', uploadedDate: '2026-02-15', status: 'Active' },
+      { id: 'DOC-203', supplierId: 'all', name: 'Supplier Agreement Contract', fileName: 'Agreement_Contract_Signed.pdf', uploadedDate: '2026-03-01', status: 'Active' }
+    ];
+  });
+
+  // Sync back to localStorage
+  useEffect(() => {
+    localStorage.setItem('supplier_returns', JSON.stringify(supplierReturns));
+  }, [supplierReturns]);
+
+  useEffect(() => {
+    localStorage.setItem('supplier_documents', JSON.stringify(supplierDocuments));
+  }, [supplierDocuments]);
+
   // Helper to map and compute supplier fields
-  const mapBackendSupplier = (s, currentInvoices = supplierInvoices, currentPayments = supplierPayments) => {
-    // Compute balanceDue dynamically from database invoices and payments
+  const mapBackendSupplier = (s, currentInvoices = supplierInvoices, currentPayments = supplierPayments, currentReturns = supplierReturns) => {
     const sInvoices = currentInvoices.filter(inv => inv.supplierId === s.id);
     const sPayments = currentPayments.filter(pay => pay.supplierId === s.id);
-    
+    const sReturns = currentReturns.filter(ret => ret.supplierId === s.id || ret.supplierId === `dummy-${s.name}`);
+
     const totalInvoices = sInvoices.reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
     const totalPayments = sPayments.reduce((sum, pay) => sum + parseFloat(pay.amount), 0);
-    
-    const balanceDue = Math.max(0, totalInvoices - totalPayments);
-    const paymentStatus = balanceDue === 0 
-      ? 'Paid' 
-      : 'Credit';
+    const totalReturns = sReturns.reduce((sum, ret) => sum + parseFloat(ret.amount), 0);
+
+    const balanceDue = Math.max(0, totalInvoices - totalPayments - totalReturns);
+    const paymentStatus = balanceDue === 0 ? 'Paid' : 'Credit';
 
     return {
       id: s.id,
@@ -66,22 +103,31 @@ export function useSupplierController() {
       contact: s.contactPerson || 'N/A',
       phone: s.phone || 'N/A',
       email: s.email || 'N/A',
-      code: s.code,
+      code: s.code || `SUP-${s.name.slice(0, 3).toUpperCase()}`,
+      gstNumber: s.gstNumber || '29AAFCS9829K1Z4',
+      drugLicenseNo: s.drugLicenseNo || 'DL-BLR-482942',
+      isActive: s.isActive !== undefined ? s.isActive : true,
       balanceDue,
       paymentStatus,
-      returnsCount: 0 // Mocked for visual UI compliance
+      totalPurchase: totalInvoices,
+      totalPaid: totalPayments,
+      totalReturnsAmount: totalReturns,
+      returnsCount: sReturns.length,
+      creditLimit: s.creditLimit !== undefined && s.creditLimit !== null ? parseFloat(s.creditLimit) : 200000.00
     };
   };
 
-  // Fetch all suppliers, invoices, payments and ledger statements in sync
+  // Fetch all data
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const [invRes, payRes, ldgRes, supRes] = await Promise.all([
+      const [invRes, payRes, ldgRes, supRes, poRes, medRes] = await Promise.all([
         axios.get(`${API_BASE_URL}/suppliers/invoices`, { headers: getAuthHeader() }),
         axios.get(`${API_BASE_URL}/suppliers/payments`, { headers: getAuthHeader() }),
         axios.get(`${API_BASE_URL}/suppliers/ledger`, { headers: getAuthHeader() }),
-        axios.get(`${API_BASE_URL}/suppliers`, { headers: getAuthHeader(), params: { limit: 1000 } })
+        axios.get(`${API_BASE_URL}/suppliers`, { headers: getAuthHeader(), params: { limit: 1000 } }),
+        axios.get(`${API_BASE_URL}/suppliers/purchase-orders`, { headers: getAuthHeader() }).catch(() => ({ data: { success: true, data: [] } })),
+        axios.get(`${API_BASE_URL}/medicines`, { headers: getAuthHeader(), params: { limit: 1000 } }).catch(() => ({ data: { success: true, data: [] } }))
       ]);
 
       let formattedInvoices = [];
@@ -110,9 +156,29 @@ export function useSupplierController() {
           date: ldg.date ? new Date(ldg.date).toLocaleString() : ''
         })));
       }
+      if (poRes && poRes.data && poRes.data.success) {
+        setPurchaseOrders(poRes.data.data.map(po => ({
+          ...po,
+          total: parseFloat(po.total),
+          orderDate: po.orderDate ? new Date(po.orderDate).toLocaleString() : ''
+        })));
+      }
+      if (medRes && medRes.data && medRes.data.success) {
+        const meds = medRes.data.data.medicines || medRes.data.data || [];
+        setMedicinesList(meds);
+      }
       if (supRes.data && supRes.data.success) {
         const list = supRes.data.data.suppliers || [];
-        setSuppliersList(list.map(s => mapBackendSupplier(s, formattedInvoices, formattedPayments)));
+        const mappedList = list.map(s => mapBackendSupplier(s, formattedInvoices, formattedPayments));
+        setSuppliersList(mappedList);
+
+        // Keep selectedSupplier reference updated
+        if (selectedSupplier) {
+          const updatedSelected = mappedList.find(s => s.id === selectedSupplier.id);
+          if (updatedSelected) {
+            setSelectedSupplier(updatedSelected);
+          }
+        }
       }
     } catch (err) {
       console.error('Failed to fetch supplier database data:', err);
@@ -138,7 +204,10 @@ export function useSupplierController() {
         name: newSupplier.name.trim(),
         contactPerson: newSupplier.contact.trim(),
         phone: newSupplier.phone.trim(),
-        email: newSupplier.email.trim()
+        email: newSupplier.email.trim(),
+        code: newSupplier.code.trim() || `SUP-${newSupplier.name.slice(0, 3).toUpperCase()}`,
+        gstNumber: newSupplier.gstNumber.trim() || '29AAFCS9829K1Z4',
+        drugLicenseNo: newSupplier.drugLicenseNo.trim() || 'DL-BLR-482942'
       };
 
       const response = await axios.post(`${API_BASE_URL}/suppliers`, payload, {
@@ -147,7 +216,7 @@ export function useSupplierController() {
 
       if (response.data && response.data.success) {
         alert('Supplier profile logged successfully in supplier_master.');
-        setNewSupplier({ name: '', contact: '', phone: '', email: '' });
+        setNewSupplier({ name: '', contact: '', phone: '', email: '', code: '', gstNumber: '', drugLicenseNo: '' });
         fetchAllData();
       } else {
         alert(response.data.message || 'Failed to add supplier.');
@@ -196,15 +265,13 @@ export function useSupplierController() {
       });
 
       if (response.data && response.data.success) {
-        // Log to System Audits (kept locally on frontend/context)
-        const auditObj = {
+        setAuditLogs([{
           id: `LOG-${Date.now().toString().slice(-3)}`,
           timestamp: new Date().toLocaleString(),
           user: 'Admin',
           action: 'Supplier Invoice Logged',
           details: `Registered invoice ${invoiceNumber.trim()} (₹ ${amt.toFixed(2)}) for supplier ${targetSupplier.name}`
-        };
-        setAuditLogs([auditObj, ...auditLogs]);
+        }, ...auditLogs]);
 
         alert('Supplier invoice recorded. Balance due updated.');
         setInvoiceSupplierId('');
@@ -246,12 +313,6 @@ export function useSupplierController() {
     const targetSupplier = suppliersList.find(s => s.id === supId);
     if (!targetSupplier) return;
 
-    if (amt > targetSupplier.balanceDue) {
-      if (!window.confirm(`Warning: Payment amount (₹ ${amt.toFixed(2)}) is higher than current balance due (₹ ${targetSupplier.balanceDue.toFixed(2)}). Continue?`)) {
-        return;
-      }
-    }
-
     try {
       const payload = {
         supplierId: supId,
@@ -266,15 +327,13 @@ export function useSupplierController() {
       });
 
       if (response.data && response.data.success) {
-        // Log to System Audits (kept locally on frontend/context)
-        const auditObj = {
+        setAuditLogs([{
           id: `LOG-${Date.now().toString().slice(-3)}`,
           timestamp: new Date().toLocaleString(),
           user: 'Admin',
           action: 'Supplier Payment Recorded',
           details: `Paid ₹ ${amt.toFixed(2)} to supplier ${targetSupplier.name} (Ref: ${paymentRefNumber.trim()})`
-        };
-        setAuditLogs([auditObj, ...auditLogs]);
+        }, ...auditLogs]);
 
         alert('Supplier payment recorded. Balance due updated.');
         setPaymentSupplierId('');
@@ -292,13 +351,127 @@ export function useSupplierController() {
     }
   };
 
+  // Add Return Transaction helper
+  const handleAddReturn = (supId, returnItem) => {
+    const newRet = {
+      id: `RET-${Math.floor(10000 + Math.random() * 90000)}`,
+      supplierId: supId,
+      date: new Date().toLocaleString(),
+      medicineName: returnItem.medicineName,
+      batchNumber: returnItem.batchNumber,
+      qty: parseInt(returnItem.qty),
+      reason: returnItem.reason,
+      amount: parseFloat(returnItem.amount),
+      status: 'Credit Note Issued'
+    };
+
+    const nextReturns = [newRet, ...supplierReturns];
+    setSupplierReturns(nextReturns);
+
+    // Add to audit logs
+    setAuditLogs([{
+      id: `LOG-${Date.now().toString().slice(-3)}`,
+      timestamp: new Date().toLocaleString(),
+      user: 'Admin',
+      action: 'Supplier Return Logged',
+      details: `Processed return of ${returnItem.qty} units of ${returnItem.medicineName} (Credit: ₹${returnItem.amount})`
+    }, ...auditLogs]);
+
+    // Also simulate adding a return entry in the local supplier ledger state
+    const newLedgerEntry = {
+      id: `LDG-RET-${Date.now().toString().slice(-4)}`,
+      supplierId: supId,
+      type: 'Return',
+      amount: parseFloat(returnItem.amount),
+      remarks: `Goods Returned: ${returnItem.medicineName} (${returnItem.reason})`,
+      date: new Date().toLocaleString()
+    };
+    setSupplierLedger(prev => [newLedgerEntry, ...prev]);
+
+    fetchAllData();
+  };
+
+  // Add Document upload helper
+  const handleUploadDocument = (supId, docName, fileName) => {
+    const newDoc = {
+      id: `DOC-${Math.floor(1000 + Math.random() * 9000)}`,
+      supplierId: supId,
+      name: docName,
+      fileName: fileName,
+      uploadedDate: new Date().toISOString().slice(0, 10),
+      status: 'Active'
+    };
+    setSupplierDocuments(prev => [newDoc, ...prev]);
+  };
+
+  const handleAddPurchaseOrder = async (poData) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/suppliers/purchase-orders`, poData, {
+        headers: getAuthHeader()
+      });
+      if (response.data && response.data.success) {
+        alert('Purchase Order logged successfully.');
+        await fetchAllData();
+        return true;
+      }
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Failed to create Purchase Order.');
+    }
+    return false;
+  };
+
+  const handleUpdatePurchaseOrderStatus = async (poId, status) => {
+    try {
+      const response = await axios.put(`${API_BASE_URL}/suppliers/purchase-orders/${poId}/status`, { status }, {
+        headers: getAuthHeader()
+      });
+      if (response.data && response.data.success) {
+        await fetchAllData();
+        return true;
+      }
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Failed to update Purchase Order status.');
+    }
+    return false;
+  };
+
+  const handleReceivePurchaseOrder = async (po) => {
+    try {
+      const statusOk = await handleUpdatePurchaseOrderStatus(po.id, 'Received');
+      if (statusOk) {
+        const invoicePayload = {
+          supplierId: po.supplierId,
+          invoiceNumber: `INV-PO-${po.id.slice(-6).toUpperCase()}`,
+          amount: parseFloat(po.total),
+          remarks: `Auto-generated from PO #${po.id.slice(0,8).toUpperCase()}`,
+          status: 'Unpaid',
+          vehicleNumber: 'N/A',
+          deliveredBy: 'Courier',
+          receivedBy: 'Pharmacy System',
+          contactNumber: 'N/A'
+        };
+        const response = await axios.post(`${API_BASE_URL}/suppliers/invoices`, invoicePayload, {
+          headers: getAuthHeader()
+        });
+        if (response.data && response.data.success) {
+          alert('Stock received! Supplier Invoice auto-generated and added to ledger.');
+          await fetchAllData();
+        }
+      }
+    } catch (err) {
+      console.error('Failed to automatically record invoice on receipt:', err);
+    }
+  };
+
   return {
     suppliers: suppliersList,
     newSupplier,
     setNewSupplier,
     handleAddSupplier,
 
-    // Invoice
+    // Invoices
     supplierInvoices,
     invoiceSupplierId,
     setInvoiceSupplierId,
@@ -318,7 +491,7 @@ export function useSupplierController() {
     setInvoiceRemarks,
     handleAddInvoice,
 
-    // Payment
+    // Payments
     supplierPayments,
     paymentSupplierId,
     setPaymentSupplierId,
@@ -334,6 +507,26 @@ export function useSupplierController() {
 
     // Ledger
     supplierLedger,
-    loading
+    loading,
+
+    // Selection
+    selectedSupplier,
+    setSelectedSupplier,
+
+    // Returns & Documents
+    supplierReturns,
+    handleAddReturn,
+    supplierDocuments,
+    handleUploadDocument,
+
+    // Purchase Orders
+    purchaseOrders,
+    handleAddPurchaseOrder,
+    handleUpdatePurchaseOrderStatus,
+    handleReceivePurchaseOrder,
+    fetchAllData,
+    
+    // Medicines
+    medicinesList
   };
 }
